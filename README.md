@@ -72,10 +72,11 @@ lib/
   ui/                theme, router, widgets, feature screens/notifiers
   background/        Workmanager callback, scheduler, notifications
 test/                fakes, helpers, fixtures, unit and widget tests
-docs/                proposal, architecture, screenshots
 ```
 
-Full details: [docs/architecture.md](docs/architecture.md).
+The UI renders state, Riverpod notifiers hold it, and repositories are the only
+layer that talks to the API or database. See `lib/di/providers.dart` for the
+dependency graph.
 
 ## API
 
