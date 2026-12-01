@@ -113,8 +113,3 @@ flutter test
 
 The scaffold currently has widget tests for tab navigation and theme switching.
 Unit and repository tests are added with their features (target: 8 unit, 4 widget).
-
-## Git conventions
-
-Commit prefixes: `feat:`, `fix:`, `test:`, `refactor:`, `docs:`, `chore:`.
-Never commit `key.properties`, keystores or `.env` files.
