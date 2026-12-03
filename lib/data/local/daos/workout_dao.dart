@@ -1,0 +1,156 @@
+import 'package:drift/drift.dart';
+
+import '../../../domain/workout.dart';
+import '../app_database.dart';
+
+part 'workout_dao.g.dart';
+
+@DriftAccessor(tables: [Workouts, WorkoutLines, Exercises])
+class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
+  WorkoutDao(super.db);
+
+  Stream<List<WorkoutSummary>> watchSummaries() {
+    final lineCount = workoutLines.id.count();
+    final query =
+        select(workouts).join([
+            leftOuterJoin(
+              workoutLines,
+              workoutLines.workoutId.equalsExp(workouts.id),
+            ),
+          ])
+          ..addColumns([lineCount])
+          ..groupBy([workouts.id])
+          ..orderBy([OrderingTerm.desc(workouts.createdAt)]);
+
+    return query.watch().map(
+      (rows) => rows
+          .map((row) {
+            final workout = row.readTable(workouts);
+            return WorkoutSummary(
+              id: workout.id,
+              name: workout.name,
+              weekday: workout.weekday,
+              notes: workout.notes,
+              exerciseCount: row.read(lineCount) ?? 0,
+              createdAt: workout.createdAt,
+            );
+          })
+          .toList(growable: false),
+    );
+  }
+
+  Stream<WorkoutDetail?> watchDetail(int workoutId) {
+    final workoutQuery = select(workouts)
+      ..where((row) => row.id.equals(workoutId));
+
+    return workoutQuery.watchSingleOrNull().asyncMap((workout) async {
+      if (workout == null) {
+        return null;
+      }
+      final lineQuery =
+          select(workoutLines).join([
+              innerJoin(
+                exercises,
+                exercises.id.equalsExp(workoutLines.exerciseId),
+              ),
+            ])
+            ..where(workoutLines.workoutId.equals(workoutId))
+            ..orderBy([OrderingTerm.asc(workoutLines.position)]);
+      final rows = await lineQuery.get();
+      final lines = rows
+          .map((row) {
+            final line = row.readTable(workoutLines);
+            final exercise = row.readTable(exercises);
+            return WorkoutLine(
+              id: line.id,
+              exerciseId: line.exerciseId,
+              exerciseName: exercise.name,
+              sets: line.sets,
+              reps: line.reps,
+              position: line.position,
+              imageUrl: exercise.imageUrl,
+            );
+          })
+          .toList(growable: false);
+
+      return WorkoutDetail(
+        summary: WorkoutSummary(
+          id: workout.id,
+          name: workout.name,
+          weekday: workout.weekday,
+          notes: workout.notes,
+          exerciseCount: lines.length,
+          createdAt: workout.createdAt,
+        ),
+        lines: lines,
+      );
+    });
+  }
+
+  Future<int> save(WorkoutDraft draft) {
+    return transaction(() async {
+      final int workoutId;
+      if (draft.id == null) {
+        workoutId = await into(workouts).insert(
+          WorkoutsCompanion.insert(
+            name: draft.name,
+            weekday: Value(draft.weekday),
+            notes: Value(draft.notes),
+          ),
+        );
+      } else {
+        workoutId = draft.id!;
+        await (update(
+          workouts,
+        )..where((row) => row.id.equals(workoutId))).write(
+          WorkoutsCompanion(
+            name: Value(draft.name),
+            weekday: Value(draft.weekday),
+            notes: Value(draft.notes),
+          ),
+        );
+        await (delete(
+          workoutLines,
+        )..where((row) => row.workoutId.equals(workoutId))).go();
+      }
+
+      for (var index = 0; index < draft.lines.length; index++) {
+        final line = draft.lines[index];
+        await into(workoutLines).insert(
+          WorkoutLinesCompanion.insert(
+            workoutId: workoutId,
+            exerciseId: line.exerciseId,
+            sets: Value(line.sets),
+            reps: Value(line.reps),
+            position: Value(index),
+          ),
+        );
+      }
+      return workoutId;
+    });
+  }
+
+  Future<void> addExercise({
+    required int workoutId,
+    required int exerciseId,
+    int sets = 3,
+    int reps = 10,
+  }) async {
+    final existing = await (select(
+      workoutLines,
+    )..where((row) => row.workoutId.equals(workoutId))).get();
+    await into(workoutLines).insert(
+      WorkoutLinesCompanion.insert(
+        workoutId: workoutId,
+        exerciseId: exerciseId,
+        sets: Value(sets),
+        reps: Value(reps),
+        position: Value(existing.length),
+      ),
+    );
+  }
+
+  Future<void> deleteWorkout(int workoutId) async {
+    await (delete(workouts)..where((row) => row.id.equals(workoutId))).go();
+  }
+}
