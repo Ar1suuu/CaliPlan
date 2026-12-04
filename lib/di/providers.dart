@@ -1,7 +1,19 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/local/app_database.dart';
+import '../data/local/daos/exercise_dao.dart';
 import '../data/remote/wger_api.dart';
+import '../data/repositories/exercise_repository.dart';
+import '../domain/exercise.dart';
+
+/// Overridden in `main` after `SharedPreferences.getInstance()` resolves.
+final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+  throw UnimplementedError(
+    'Override sharedPreferencesProvider before creating the app.',
+  );
+}, name: 'sharedPreferences');
 
 /// Shared HTTP client: one base URL and timeouts for every wger call.
 final dioProvider = Provider<Dio>((ref) {
@@ -20,3 +32,26 @@ final dioProvider = Provider<Dio>((ref) {
 final wgerApiProvider = Provider<WgerApi>((ref) {
   return WgerApi(ref.watch(dioProvider));
 }, name: 'wgerApi');
+
+/// The single drift database for the app. Closing the provider closes the file.
+final appDatabaseProvider = Provider<AppDatabase>((ref) {
+  final database = AppDatabase.open();
+  ref.onDispose(database.close);
+  return database;
+}, name: 'appDatabase');
+
+final exerciseDaoProvider = Provider<ExerciseDao>((ref) {
+  return ExerciseDao(ref.watch(appDatabaseProvider));
+}, name: 'exerciseDao');
+
+final exerciseRepositoryProvider = Provider<ExerciseRepository>((ref) {
+  return ExerciseRepository(
+    api: ref.watch(wgerApiProvider),
+    dao: ref.watch(exerciseDaoProvider),
+  );
+}, name: 'exerciseRepository');
+
+/// The cached library, kept live as refreshes and favourites change it.
+final exerciseListProvider = StreamProvider<List<Exercise>>((ref) {
+  return ref.watch(exerciseRepositoryProvider).watchAll();
+}, name: 'exerciseList');

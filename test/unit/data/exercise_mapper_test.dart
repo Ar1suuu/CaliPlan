@@ -57,5 +57,15 @@ void main() {
 
       expect(exercise.imageUrl, isNull);
     });
+
+    test('marks favourites from the cached state', () {
+      final exercise = mapExercise(
+        page.results.first,
+        cachedAt: DateTime(2026, 11, 30),
+        isFavourite: true,
+      );
+
+      expect(exercise.isFavourite, isTrue);
+    });
   });
 }

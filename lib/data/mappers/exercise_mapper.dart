@@ -5,7 +5,11 @@ import '../remote/dto/exercise_info_dto.dart';
 /// Turns a wger `exerciseinfo` record into the app's domain model.
 ///
 /// wger returns every language in `translations`; English is language 2.
-Exercise mapExercise(ExerciseInfoDto dto, {required DateTime cachedAt}) {
+Exercise mapExercise(
+  ExerciseInfoDto dto, {
+  required DateTime cachedAt,
+  bool isFavourite = false,
+}) {
   final translation = _englishTranslation(dto);
   final image = _mainImage(dto);
 
@@ -18,6 +22,7 @@ Exercise mapExercise(ExerciseInfoDto dto, {required DateTime cachedAt}) {
     equipment: _equipment(dto),
     imageUrl: image == null ? null : _imageUrl(image),
     cachedAt: cachedAt,
+    isFavourite: isFavourite,
   );
 }
 
