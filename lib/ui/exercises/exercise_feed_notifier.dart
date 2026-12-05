@@ -1,0 +1,185 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../di/providers.dart';
+import '../../domain/exercise.dart';
+
+/// Filter and sync state for the exercise feed.
+class ExerciseFeedState {
+  const ExerciseFeedState({
+    this.exercises = const [],
+    this.query = '',
+    this.debouncedQuery = '',
+    this.muscle,
+    this.isLoading = true,
+    this.isSyncing = false,
+    this.error,
+    this.notice,
+  });
+
+  final List<Exercise> exercises;
+  final String query;
+  final String debouncedQuery;
+  final String? muscle;
+  final bool isLoading;
+  final bool isSyncing;
+  final String? error;
+  final String? notice;
+
+  List<Exercise> get visible {
+    final needle = debouncedQuery.trim().toLowerCase();
+    return exercises
+        .where((exercise) {
+          if (muscle != null && !exercise.hasMuscle(muscle!)) {
+            return false;
+          }
+          if (needle.isEmpty) {
+            return true;
+          }
+          return exercise.name.toLowerCase().contains(needle) ||
+              exercise.category.toLowerCase().contains(needle) ||
+              exercise.muscles.any(
+                (item) => item.toLowerCase().contains(needle),
+              );
+        })
+        .toList(growable: false);
+  }
+
+  List<String> get muscleOptions {
+    final seen = <String>{};
+    final muscles = <String>[];
+    for (final exercise in exercises) {
+      for (final muscle in exercise.muscles) {
+        if (seen.add(muscle.toLowerCase())) {
+          muscles.add(muscle);
+        }
+      }
+    }
+    muscles.sort();
+    return muscles;
+  }
+
+  bool get hasFilters => debouncedQuery.isNotEmpty || muscle != null;
+
+  Exercise? get featured {
+    for (final exercise in visible) {
+      if (exercise.imageUrl != null) {
+        return exercise;
+      }
+    }
+    return visible.isEmpty ? null : visible.first;
+  }
+
+  List<Exercise> get gridItems {
+    final first = featured;
+    if (first == null) {
+      return const [];
+    }
+    return visible.where((exercise) => exercise.id != first.id).toList();
+  }
+
+  ExerciseFeedState copyWith({
+    List<Exercise>? exercises,
+    String? query,
+    String? debouncedQuery,
+    String? muscle,
+    bool clearMuscle = false,
+    bool? isLoading,
+    bool? isSyncing,
+    String? error,
+    String? notice,
+  }) {
+    return ExerciseFeedState(
+      exercises: exercises ?? this.exercises,
+      query: query ?? this.query,
+      debouncedQuery: debouncedQuery ?? this.debouncedQuery,
+      muscle: clearMuscle ? null : (muscle ?? this.muscle),
+      isLoading: isLoading ?? this.isLoading,
+      isSyncing: isSyncing ?? this.isSyncing,
+      error: error,
+      notice: notice,
+    );
+  }
+}
+
+final exerciseFeedProvider =
+    NotifierProvider<ExerciseFeedNotifier, ExerciseFeedState>(
+      ExerciseFeedNotifier.new,
+      name: 'exerciseFeed',
+    );
+
+class ExerciseFeedNotifier extends Notifier<ExerciseFeedState> {
+  String _query = '';
+  String _debouncedQuery = '';
+  String? _muscle;
+  bool _isSyncing = false;
+  String? _error;
+  String? _notice;
+
+  @override
+  ExerciseFeedState build() {
+    final async = ref.watch(exerciseListProvider);
+    return ExerciseFeedState(
+      exercises: async.value ?? const [],
+      query: _query,
+      debouncedQuery: _debouncedQuery,
+      muscle: _muscle,
+      isLoading: async.isLoading,
+      isSyncing: _isSyncing,
+      error: async.hasError ? 'Could not read the exercise cache.' : _error,
+      notice: _notice,
+    );
+  }
+
+  void setQuery(String value) {
+    _query = value;
+    _debouncedQuery = value;
+    state = state.copyWith(query: value, debouncedQuery: value);
+  }
+
+  void setMuscle(String? value) {
+    _muscle = value;
+    state = state.copyWith(muscle: value, clearMuscle: value == null);
+  }
+
+  void clearFilters() {
+    _query = '';
+    _debouncedQuery = '';
+    _muscle = null;
+    state = state.copyWith(query: '', debouncedQuery: '', clearMuscle: true);
+  }
+
+  Future<void> refresh() async {
+    if (_isSyncing) {
+      return;
+    }
+    _isSyncing = true;
+    _error = null;
+    _notice = null;
+    state = state.copyWith(isSyncing: true, error: null, notice: null);
+
+    final result = await ref.read(exerciseRepositoryProvider).refresh();
+
+    _isSyncing = false;
+    if (result.isSuccess) {
+      _notice = '${result.valueOrNull} exercises synced';
+    } else {
+      _error = result.messageOrNull;
+    }
+    state = state.copyWith(isSyncing: false, error: _error, notice: _notice);
+  }
+
+  Future<void> toggleFavourite(Exercise exercise) async {
+    final result = await ref
+        .read(exerciseRepositoryProvider)
+        .toggleFavourite(exercise);
+    if (result.isFailure) {
+      _error = result.messageOrNull;
+      state = state.copyWith(error: _error);
+    }
+  }
+
+  void dismissNotice() {
+    _notice = null;
+    state = state.copyWith(notice: null);
+  }
+}
