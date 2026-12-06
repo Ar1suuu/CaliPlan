@@ -55,3 +55,15 @@ final exerciseRepositoryProvider = Provider<ExerciseRepository>((ref) {
 final exerciseListProvider = StreamProvider<List<Exercise>>((ref) {
   return ref.watch(exerciseRepositoryProvider).watchAll();
 }, name: 'exerciseList');
+
+/// One exercise from the cached list, kept live as favourites change.
+final exerciseProvider = Provider.family<AsyncValue<Exercise?>, int>((ref, id) {
+  return ref.watch(exerciseListProvider).whenData((items) {
+    for (final item in items) {
+      if (item.id == id) {
+        return item;
+      }
+    }
+    return null;
+  });
+}, name: 'exercise');

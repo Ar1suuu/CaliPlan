@@ -56,6 +56,7 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
       body: RefreshIndicator(
             onRefresh: notifier.refresh,
             child: CustomScrollView(
+              key: const PageStorageKey('exercise-feed'),
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverPadding(

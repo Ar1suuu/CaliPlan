@@ -1,0 +1,62 @@
+import 'package:caliplan/data/local/daos/exercise_dao.dart';
+import 'package:caliplan/domain/exercise.dart';
+import 'package:caliplan/ui/exercises/exercise_detail_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/widget_harness.dart';
+
+Exercise _pushUp() {
+  return Exercise(
+    id: 1,
+    name: 'Push-up',
+    description: 'Start in a plank. Lower your chest to the floor.',
+    category: 'Chest',
+    muscles: const ['Pectorals', 'Triceps'],
+    equipment: const ['Bodyweight'],
+    cachedAt: DateTime(2026, 12, 1),
+  );
+}
+
+void main() {
+  testWidgets('shows the exercise details and toggles favourite', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final harness = await createHarness(
+      tester,
+      seed: (database) => ExerciseDao(database).upsertAll([_pushUp()]),
+    );
+
+    await tester.pumpWidget(
+      wrapHarness(harness, const ExerciseDetailScreen(exerciseId: 1)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Push-up'), findsOneWidget);
+    expect(find.text('CHEST'), findsOneWidget);
+    expect(find.text('How to perform'), findsOneWidget);
+    expect(find.text('Start in a plank.'), findsOneWidget);
+    expect(find.text('Starting prescription'), findsOneWidget);
+    expect(find.text('Form cue'), findsOneWidget);
+    expect(find.text('Pectorals'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Add to favourites'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+
+    expect(find.byTooltip('Remove from favourites'), findsOneWidget);
+    final favourites = await tester.runAsync(
+      () => ExerciseDao(harness.database).favouriteIds(),
+    );
+    expect(favourites, contains(1));
+
+    await tester.pump(const Duration(seconds: 1));
+  });
+}
