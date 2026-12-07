@@ -6,6 +6,7 @@ import '../data/local/app_database.dart';
 import '../data/local/daos/exercise_dao.dart';
 import '../data/remote/wger_api.dart';
 import '../data/repositories/exercise_repository.dart';
+import '../data/repositories/settings_repository.dart';
 import '../domain/exercise.dart';
 
 /// Overridden in `main` after `SharedPreferences.getInstance()` resolves.
@@ -14,6 +15,10 @@ final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
     'Override sharedPreferencesProvider before creating the app.',
   );
 }, name: 'sharedPreferences');
+
+final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
+  return SettingsRepository(ref.watch(sharedPreferencesProvider));
+}, name: 'settingsRepository');
 
 /// Shared HTTP client: one base URL and timeouts for every wger call.
 final dioProvider = Provider<Dio>((ref) {

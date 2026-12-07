@@ -1,14 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'di/providers.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // TODO(step 7): override sharedPreferencesProvider after
-  // SharedPreferences.getInstance().
-  // TODO(step 9): initialise Workmanager with the background callback
-  // dispatcher.
-  runApp(const ProviderScope(child: CaliPlanApp()));
+  final prefs = await SharedPreferences.getInstance();
+
+  runApp(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const CaliPlanApp(),
+    ),
+  );
 }
