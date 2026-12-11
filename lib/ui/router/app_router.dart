@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../exercises/exercise_detail_screen.dart';
 import '../exercises/exercises_screen.dart';
 import '../settings/settings_screen.dart';
+import '../workouts/workout_detail_screen.dart';
 import '../workouts/workout_form_screen.dart';
 import '../workouts/workouts_screen.dart';
 import 'app_shell.dart';
@@ -60,6 +61,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/workouts',
                 name: 'workouts',
                 builder: (context, state) => const WorkoutsScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    name: 'workout-detail',
+                    builder: (context, state) => WorkoutDetailScreen(
+                      workoutId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

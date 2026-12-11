@@ -1,18 +1,27 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../di/providers.dart';
+
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
   name: 'themeMode',
 );
 
-/// Holds the selected [ThemeMode].
-///
-/// TODO(step 7): read the initial value from `SettingsRepository` and persist
-/// every change through `shared_preferences`.
+/// Holds the selected [ThemeMode] and persists every change.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
-  ThemeMode build() => ThemeMode.system;
+  ThemeMode build() {
+    final stored = ref.watch(settingsRepositoryProvider).themeMode;
+    return switch (stored) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+  }
 
-  void setMode(ThemeMode mode) => state = mode;
+  void setMode(ThemeMode mode) {
+    state = mode;
+    ref.read(settingsRepositoryProvider).setThemeMode(mode.name);
+  }
 }

@@ -1,0 +1,831 @@
+{
+  "count": 979,
+  "next": "https://wger.de/api/v2/exerciseinfo/?language=2&limit=100&offset=100",
+  "results": [
+    {
+      "id": 9,
+      "uuid": "1b020b3a-3732-4c7e-92fd-a0cec90ed69b",
+      "created": "2023-08-06T10:17:17.422900+02:00",
+      "last_update": "2026-07-23T12:24:53.482746+02:00",
+      "last_update_global": "2026-10-24T16:00:18.357676+02:00",
+      "category": {
+        "id": 10,
+        "name": "Abs"
+      },
+      "muscles": [
+        {
+          "id": 11,
+          "name": "Biceps femoris",
+          "name_en": "Hamstrings",
+          "is_front": false,
+          "image_url_main": "https://wger.de/static/images/muscles/main/muscle-11.54ef31755917.svg",
+          "image_url_secondary": "https://wger.de/static/images/muscles/secondary/muscle-11.a2bc76fe157a.svg"
+        },
+        {
+          "id": 8,
+          "name": "Gluteus maximus",
+          "name_en": "Glutes",
+          "is_front": false,
+          "image_url_main": "https://wger.de/static/images/muscles/main/muscle-8.fbdfb46f3bc0.svg",
+          "image_url_secondary": "https://wger.de/static/images/muscles/secondary/muscle-8.605e4e1a0277.svg"
+        }
+      ],
+      "muscles_secondary": [
+        {
+          "id": 10,
+          "name": "Quadriceps femoris",
+          "name_en": "Quads",
+          "is_front": true,
+          "image_url_main": "https://wger.de/static/images/muscles/main/muscle-10.b1445ea1acf6.svg",
+          "image_url_secondary": "https://wger.de/static/images/muscles/secondary/muscle-10.55e36d852778.svg"
+        },
+        {
+          "id": 6,
+          "name": "Rectus abdominis",
+          "name_en": "Abs",
+          "is_front": true,
+          "image_url_main": "https://wger.de/static/images/muscles/main/muscle-6.592f938fa8c7.svg",
+          "image_url_secondary": "https://wger.de/static/images/muscles/secondary/muscle-6.370f77c2860e.svg"
+        }
+      ],
+      "equipment": [
+        {
+          "id": 10,
+          "name": "Kettlebell"
+        }
+      ],
+      "license": {
+        "id": 2,
+        "full_name": "Creative Commons Attribution Share Alike 4",
+        "short_name": "CC-BY-SA 4",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+      },
+      "license_author": "deusinvictus",
+      "images": [],
+      "translations": [
+        {
+          "id": 345,
+          "uuid": "c788d643-150a-4ac7-97ef-84643c6419bf",
+          "name": "2 Handed Kettlebell Swing",
+          "exercise": 9,
+          "description": "<ol>\n<li>Stand with your feet slightly wider than shoulder-width, the kettlebell on the floor about 20-30 cm in front of your toes.</li>\n<li>Hinge at the hips with a slight bend in the knees and a flat back, and grip the handle with both hands.</li>\n<li>Hike the kettlebell back between your legs, then drive your hips forward explosively so that it swings forward and up to chest or shoulder height (Russian style, not overhead). Your arms stay straight and relaxed, the power comes from the hips.</li>\n<li>Let the kettlebell swing back down, hinge again as it passes between your legs and go straight into the next rep.</li>\n</ol>\n",
+          "description_source": "1. Stand with your feet slightly wider than shoulder-width, the kettlebell on the floor about 20-30 cm in front of your toes.\n2. Hinge at the hips with a slight bend in the knees and a flat back, and grip the handle with both hands.\n3. Hike the kettlebell back between your legs, then drive your hips forward explosively so that it swings forward and up to chest or shoulder height (Russian style, not overhead). Your arms stay straight and relaxed, the power comes from the hips.\n4. Let the kettlebell swing back down, hinge again as it passes between your legs and go straight into the next rep.",
+          "created": "2023-08-06T10:17:17.349574+02:00",
+          "language": 2,
+          "aliases": [],
+          "notes": [],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "deusinvictus",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "deusinvictus"
+          ]
+        },
+        {
+          "id": 5253,
+          "uuid": "06683e87-21c6-478b-ad46-911f3a86f921",
+          "name": "Swing com kettlebell",
+          "exercise": 9,
+          "description": "<p>Swing russo com kettlebell executado com as duas mãos: o peso é impulsionado pelo quadril e sobe até a altura do peito, sem passar da cabeça.</p>\n",
+          "description_source": "Swing russo com kettlebell executado com as duas mãos: o peso é impulsionado pelo quadril e sobe até a altura do peito, sem passar da cabeça.",
+          "created": "2026-10-24T15:57:20.725114+02:00",
+          "language": 7,
+          "aliases": [],
+          "notes": [],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "jptjptjptjpt",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "jptjptjptjpt"
+          ]
+        },
+        {
+          "id": 5230,
+          "uuid": "13702aaa-b288-4b78-ac3e-370d96a77265",
+          "name": "Махи гирею двома руками",
+          "exercise": 9,
+          "description": "<p>🧎‍♂️ Вихідне положення</p>\n<ol>\n<li>Постановка ніг: Поставте стопи трохи ширше плечей. Рукоятка гирі має знаходитися на підлозі приблизно на відстані 20–30 см попереду ваших носків</li>\n<li>Нахил: Нахиліться вперед за рахунок відведення тазу назад (рух кульшового домінування) і злегка підігніть коліна. Спина має залишатися ідеально рівною</li>\n<li>Хват: Міцно візьміться за рукоятку гирі обома руками зверху (закритим хватом). Напружте м'язи кору, розправте плечі та зведіть лопатки</li>\n<li>Старт: Відірвіть гирю від підлоги та плавно замахніть її назад між ніг, щоб вона злегка торкнулася верхньої частини стегон</li>\n</ol>\n<p>🏃‍♂️ Техніка виконання</p>\n<ol>\n<li>Виштовхування (видих): На видиху потужним, вибуховим рухом різко штовхніть таз вперед, повністю випрямляючи ноги та сідниці. Цей імпульс має виштовхнути гирю вперед і вгору</li>\n<li>Висота підйому: Завдяки силі тазу гиря піднімається вперед до лінії очей або плечей (російський стиль). Руки залишаються прямими, але розслабленими — вони діють лише як мотузки</li>\n<li>Пауза: У верхній точці амплітуди на мить зафіксуйте вертикальне положення тіла, максимально сильно статично стиснувши сідниці та прес</li>\n<li>Повернення (вдих): На вдиху дозвольте гирі вільно падати вниз під власною вагою. Коли руки наблизяться до корпусу, знову відведіть таз назад, пропускаючи гирю між ніг, і одразу починайте наступне повторення</li>\n</ol>\n",
+          "description_source": "🧎‍♂️ Вихідне положення\n\n1. Постановка ніг: Поставте стопи трохи ширше плечей. Рукоятка гирі має знаходитися на підлозі приблизно на відстані 20–30 см попереду ваших носків\n2. Нахил: Нахиліться вперед за рахунок відведення тазу назад (рух кульшового домінування) і злегка підігніть коліна. Спина має залишатися ідеально рівною\n3. Хват: Міцно візьміться за рукоятку гирі обома руками зверху (закритим хватом). Напружте м'язи кору, розправте плечі та зведіть лопатки\n4. Старт: Відірвіть гирю від підлоги та плавно замахніть її назад між ніг, щоб вона злегка торкнулася верхньої частини стегон\n\n🏃‍♂️ Техніка виконання\n\n1. Виштовхування (видих): На видиху потужним, вибуховим рухом різко штовхніть таз вперед, повністю випрямляючи ноги та сідниці. Цей імпульс має виштовхнути гирю вперед і вгору\n2. Висота підйому: Завдяки силі тазу гиря піднімається вперед до лінії очей або плечей (російський стиль). Руки залишаються прямими, але розслабленими — вони діють лише як мотузки\n3. Пауза: У верхній точці амплітуди на мить зафіксуйте вертикальне положення тіла, максимально сильно статично стиснувши сідниці та прес\n4. Повернення (вдих): На вдиху дозвольте гирі вільно падати вниз під власною вагою. Коли руки наблизяться до корпусу, знову відведіть таз назад, пропускаючи гирю між ніг, і одразу починайте наступне повторення",
+          "created": "2026-10-14T19:35:31.390809+02:00",
+          "language": 15,
+          "aliases": [
+            {
+              "id": 965,
+              "uuid": "894091b1-50bf-42c7-97d7-6199a860f01a",
+              "alias": "махи гирею перед собою"
+            }
+          ],
+          "notes": [
+            {
+              "id": 1047,
+              "uuid": "45b966d4-bb83-4ada-b221-6255df48a521",
+              "translation": 5230,
+              "comment": "Рух виконується за рахунок потужного розгинання в кульшових суглобах, а не згинання в колінах. Не намагайтеся сідати в глибокий присід під час замаху."
+            },
+            {
+              "id": 1048,
+              "uuid": "4e590835-9763-4bba-a5c6-202b29706c80",
+              "translation": 5230,
+              "comment": "Руки не повинні піднімати гирю вгору. Якщо після вправи у вас болять плечі або біцепси — ви виконуєте рух неправильно. Уся сила йде від ніг та сідниць."
+            },
+            {
+              "id": 1049,
+              "uuid": "01dd338b-d2ac-4756-8f45-ff1bcbb23e96",
+              "translation": 5230,
+              "comment": "Заборонено округляти спину в нижній точці або надмірно прогинатися назад у верхній точці руху. Тіло у верхній позиції має утворювати ідеально рівну «планку» стоячи."
+            }
+          ],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "aom44ja6w@mozmail.com",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "aom44ja6w@mozmail.com"
+          ]
+        }
+      ],
+      "variation_group": "a30b1f92-7b73-477e-abb0-e91993c5fb05",
+      "videos": [],
+      "author_history": [
+        "deusinvictus"
+      ],
+      "total_authors_history": [
+        "jptjptjptjpt",
+        "aom44ja6w@mozmail.com",
+        "deusinvictus"
+      ]
+    },
+    {
+      "id": 12,
+      "uuid": "53906cd1-61f1-4d56-ac60-e4fcc5824861",
+      "created": "2023-08-06T10:17:17.422900+02:00",
+      "last_update": "2026-10-31T00:06:27.328057+01:00",
+      "last_update_global": "2026-11-28T00:14:32.611204+01:00",
+      "category": {
+        "id": 9,
+        "name": "Legs"
+      },
+      "muscles": [
+        {
+          "id": 8,
+          "name": "Gluteus maximus",
+          "name_en": "Glutes",
+          "is_front": false,
+          "image_url_main": "https://wger.de/static/images/muscles/main/muscle-8.fbdfb46f3bc0.svg",
+          "image_url_secondary": "https://wger.de/static/images/muscles/secondary/muscle-8.605e4e1a0277.svg"
+        }
+      ],
+      "muscles_secondary": [],
+      "equipment": [],
+      "license": {
+        "id": 1,
+        "full_name": " Creative Commons Attribution Share Alike 3",
+        "short_name": "CC-BY-SA 3",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/deed.en"
+      },
+      "license_author": "flori",
+      "images": [
+        {
+          "id": 570,
+          "uuid": "4a42cc6f-648d-40cc-a72a-c49dd47e1667",
+          "exercise": 12,
+          "exercise_uuid": "53906cd1-61f1-4d56-ac60-e4fcc5824861",
+          "image": "https://wger.de/media/exercise-images/12/4a42cc6f-648d-40cc-a72a-c49dd47e1667.webp",
+          "thumbnails": {
+            "small": "https://wger.de/media/exercise-images/12/4a42cc6f-648d-40cc-a72a-c49dd47e1667.webp.200x200_q85.png",
+            "medium": "https://wger.de/media/exercise-images/12/4a42cc6f-648d-40cc-a72a-c49dd47e1667.webp.400x400_q85.png"
+          },
+          "is_main": true,
+          "style": "4",
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [],
+          "is_ai_generated": false
+        }
+      ],
+      "translations": [
+        {
+          "id": 4829,
+          "uuid": "488ab7e2-cbfe-42b1-b8f7-80f4862806d0",
+          "name": "Adduction de hanche assise",
+          "exercise": 12,
+          "description": "<p>Position de départ : asseyez-vous sur la machine, les genoux vers l'intérieur et contre les coussinets. Tirez la goupille pour libérer les coussinets. Saisissez les poignées sur les côtés.</p>\n",
+          "description_source": "Position de départ : asseyez-vous sur la machine, les genoux vers l'intérieur et contre les coussinets. Tirez la goupille pour libérer les coussinets. Saisissez les poignées sur les côtés.",
+          "created": "2026-06-19T18:46:23.870718+02:00",
+          "language": 12,
+          "aliases": [],
+          "notes": [],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "wger.de",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "wger.de"
+          ]
+        },
+        {
+          "id": 174,
+          "uuid": "99881bdd-43d7-4c3b-82ed-9c187d0455b7",
+          "name": "Adduktoren-Maschine",
+          "exercise": 12,
+          "description": "<ul>\n<li>in eine aufrechte Position setzen, bei der die Beine hüftbreit geöffnet sind</li>\n<li>den Rücken, die Knie und die Oberschenkelaußenseite an die jeweiligen Polster pressen</li>\n<li>mit den Händen an den Griffen festhalten</li>\n<li>die Oberschenkel bis zum Anschlagpunkt der Hebelarme auseinander drücken</li>\n<li>danach die Beine wieder zusammen führen</li>\n<li>das Gesäß nicht vom Sitz abheben</li>\n<li>beim Auseinanderdrücken der Hebelarme aus- und beim Zusammenführen einatmen</li>\n</ul>\n",
+          "description_source": "* in eine aufrechte Position setzen, bei der die Beine hüftbreit geöffnet sind\n* den Rücken, die Knie und die Oberschenkelaußenseite an die jeweiligen Polster pressen\n* mit den Händen an den Griffen festhalten\n* die Oberschenkel bis zum Anschlagpunkt der Hebelarme auseinander drücken\n* danach die Beine wieder zusammen führen\n* das Gesäß nicht vom Sitz abheben\n* beim Auseinanderdrücken der Hebelarme aus- und beim Zusammenführen einatmen",
+          "created": "2023-08-06T10:17:17.349574+02:00",
+          "language": 1,
+          "aliases": [],
+          "notes": [],
+          "license": 1,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "flori",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "flori"
+          ]
+        },
+        {
+          "id": 2565,
+          "uuid": "431d53bf-fd32-42f3-af1d-658f3ed1219f",
+          "name": "Aducción de Cadera en Máquina",
+          "exercise": 12,
+          "description": "<p>Este es un ejercicio de aislamiento que se realiza en una máquina específica para fortalecer los músculos aductores, es decir, la musculatura de la parte interna de los muslos. Ayuda a mejorar la estabilidad de la cadera y a equilibrar la fuerza de las piernas.</p>\n<p><strong>Cómo realizarlo:</strong></p>\n<ol>\n<li><strong>Preparación:</strong> Siéntate en la máquina con la espalda y la cadera completamente apoyadas en el respaldo. Coloca la parte interna de tus muslos o rodillas contra las almohadillas acolchadas. Ajusta la palanca de la máquina para establecer un rango de movimiento inicial que te resulte cómodo pero que genere un ligero estiramiento.</li>\n<li><strong>Ejecución:</strong> Usando la fuerza de la parte interna de tus muslos, junta las piernas de manera lenta y controlada. Haz una breve pausa en el punto de máxima contracción (cuando las almohadillas casi se tocan), apretando fuertemente los aductores.</li>\n<li><strong>Regreso:</strong> Vuelve a la posición inicial de forma igualmente controlada, resistiendo el peso a medida que tus piernas se separan. Evita que las placas de peso choquen bruscamente.</li>\n</ol>\n",
+          "description_source": "Este es un ejercicio de aislamiento que se realiza en una máquina específica para fortalecer los músculos aductores, es decir, la musculatura de la parte interna de los muslos. Ayuda a mejorar la estabilidad de la cadera y a equilibrar la fuerza de las piernas.\n\n**Cómo realizarlo:**\n\n1. **Preparación:** Siéntate en la máquina con la espalda y la cadera completamente apoyadas en el respaldo. Coloca la parte interna de tus muslos o rodillas contra las almohadillas acolchadas. Ajusta la palanca de la máquina para establecer un rango de movimiento inicial que te resulte cómodo pero que genere un ligero estiramiento.\n2. **Ejecución:** Usando la fuerza de la parte interna de tus muslos, junta las piernas de manera lenta y controlada. Haz una breve pausa en el punto de máxima contracción (cuando las almohadillas casi se tocan), apretando fuertemente los aductores.\n3. **Regreso:** Vuelve a la posición inicial de forma igualmente controlada, resistiendo el peso a medida que tus piernas se separan. Evita que las placas de peso choquen bruscamente.",
+          "created": "2025-08-18T07:50:47.608177+02:00",
+          "language": 4,
+          "aliases": [],
+          "notes": [],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "wgerjhn",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "wgerjhn"
+          ]
+        },
+        {
+          "id": 377,
+          "uuid": "4b3025a9-b717-4577-9e92-b1c200fe5f1c",
+          "name": "Seated Hip Adduction",
+          "exercise": 12,
+          "description": "<p>Starting Position: Sit on the machine with your knees inward and against the pads. Pull the pin to release the pads. Grab the handles on the sides.b</p>\n",
+          "description_source": "Starting Position: Sit on the machine with your knees inward and against the pads. Pull the pin to release the pads. Grab the handles on the sides.b",
+          "created": "2023-08-06T10:17:17.349574+02:00",
+          "language": 2,
+          "aliases": [],
+          "notes": [],
+          "license": 1,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "flori",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "Araaosf",
+            "flori"
+          ]
+        },
+        {
+          "id": 5132,
+          "uuid": "4dfb8360-668d-430a-a7e4-b328392675fb",
+          "name": "Зведення ніг у тренажері",
+          "exercise": 12,
+          "description": "<p>Зведення ніг у тренажері сидячи — це односуглобова (ізольована) вправа, спрямована на якісне пропрацювання привідних м'язів стегна (велика, довга та коротка привідні м'язи, а також тонкий м'яз). Вправа дозволяє безпечно навантажити внутрішню частину стегна за рахунок жорсткої фіксації корпусу в сидінні.\nТехніка виконання (за референсом):</p>\n<ol>\n<li>Початкове положення: Сядьте в тренажер так, щоб внутрішня сторона ваших колін щільно притискалася до м'яких подушок. Потягніть фіксуючий важіль (штифт), щоб розвести подушки в сторони на комфортну для вас ширину розтягнення. Міцно візьміться за бічні рукоятки тренажера.</li>\n<li>Зведення (концентрична фаза): На видиху, зусиллям внутрішньої частини стегон, плавно зведіть подушки разом перед собою. У точці максимального зближення зробіть коротку паузу на 1 секунду та сильно стисніть м'язи.</li>\n<li>Розведення (ексцентрична фаза): На вдиху повільно та підконтрольно розведіть ноги у вихідне положення під дією ваги плиток. Не дозволяйте ваговим плитам повністю опускатися та битися одна об одну, щоб зберігати постійну напругу.</li>\n</ol>\n",
+          "description_source": "Зведення ніг у тренажері сидячи — це односуглобова (ізольована) вправа, спрямована на якісне пропрацювання привідних м'язів стегна (велика, довга та коротка привідні м'язи, а також тонкий м'яз). Вправа дозволяє безпечно навантажити внутрішню частину стегна за рахунок жорсткої фіксації корпусу в сидінні.\nТехніка виконання (за референсом):\n1. Початкове положення: Сядьте в тренажер так, щоб внутрішня сторона ваших колін щільно притискалася до м'яких подушок. Потягніть фіксуючий важіль (штифт), щоб розвести подушки в сторони на комфортну для вас ширину розтягнення. Міцно візьміться за бічні рукоятки тренажера.\n2. Зведення (концентрична фаза): На видиху, зусиллям внутрішньої частини стегон, плавно зведіть подушки разом перед собою. У точці максимального зближення зробіть коротку паузу на 1 секунду та сильно стисніть м'язи.\n3. Розведення (ексцентрична фаза): На вдиху повільно та підконтрольно розведіть ноги у вихідне положення під дією ваги плиток. Не дозволяйте ваговим плитам повністю опускатися та битися одна об одну, щоб зберігати постійну напругу.",
+          "created": "2026-10-10T17:03:28.498158+02:00",
+          "language": 15,
+          "aliases": [
+            {
+              "id": 783,
+              "uuid": "85b14ba3-fdb4-4fe9-bd98-f3de32426fb1",
+              "alias": "зведення ніг на внутрішню частину стегна"
+            },
+            {
+              "id": 784,
+              "uuid": "1b2e18a5-d177-45d0-915a-8475c9be0f5e",
+              "alias": "тренажер для привідних м'язів стегна"
+            },
+            {
+              "id": 785,
+              "uuid": "11cff3c3-5fc7-432a-aca9-2b96c657c531",
+              "alias": "приведення стегон сидячи"
+            },
+            {
+              "id": 808,
+              "uuid": "78ac2dc1-8101-47bc-b273-9bdb4d81e8cb",
+              "alias": "приведення стегна сидячи"
+            }
+          ],
+          "notes": [
+            {
+              "id": 810,
+              "uuid": "92442a8d-3070-4ce4-bb35-3dda388f5276",
+              "translation": 5132,
+              "comment": "Не допомагайте корпусом — тримайте спину рівною і щільно притиснутою до спинки тренажера; не нахиляйтеся вперед під час зведення ніг, щоб не переносити навантаження на прес чи згиначі стегна."
+            },
+            {
+              "id": 812,
+              "uuid": "0b28ca96-9feb-49e5-825e-8b784ea7e172",
+              "translation": 5132,
+              "comment": "Налаштовуйте амплітуду під себе — не розводьте подушки занадто сильно на самому початку, якщо відчуваєте сильний дискомфорт або біль у суглобах; гнучкість прийде з часом."
+            },
+            {
+              "id": 811,
+              "uuid": "7846191c-52fe-479c-a30b-99cfbb5b8cff",
+              "translation": 5132,
+              "comment": "Плавний темп — уникайте ривків та інерції; різке зведення або неконтрольоване розведення ніг може призвести до травми (розтягнення) пахових зв'язок."
+            }
+          ],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "aom44ja6w@mozmail.com",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "aom44ja6w@mozmail.com"
+          ]
+        }
+      ],
+      "variation_group": "0b2e6216-ddb3-48a7-8650-7856df0faa30",
+      "videos": [
+        {
+          "id": 247,
+          "uuid": "a79a9c84-d84f-4152-a8f1-8c524343f0c3",
+          "exercise": 12,
+          "video": "https://wger.de/media/exercise-video/12/a79a9c84-d84f-4152-a8f1-8c524343f0c3.mp4",
+          "is_main": false,
+          "size": 14578992,
+          "duration": "20.87",
+          "width": 1920,
+          "height": 1080,
+          "codec": "h264",
+          "codec_long": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "Goulart",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "Goulart"
+          ]
+        }
+      ],
+      "author_history": [
+        "flori"
+      ],
+      "total_authors_history": [
+        "wger.de",
+        "aom44ja6w@mozmail.com",
+        "Araaosf",
+        "flori",
+        "Goulart",
+        "wgerjhn"
+      ]
+    },
+    {
+      "id": 20,
+      "uuid": "f24cb758-9c0d-42d4-ad9e-6025c527dd13",
+      "created": "2023-08-06T10:17:17.422900+02:00",
+      "last_update": "2026-07-23T12:24:53.892041+02:00",
+      "last_update_global": "2026-10-24T16:00:08.717425+02:00",
+      "category": {
+        "id": 13,
+        "name": "Shoulders"
+      },
+      "muscles": [
+        {
+          "id": 2,
+          "name": "Anterior deltoid",
+          "name_en": "Shoulders",
+          "is_front": true,
+          "image_url_main": "https://wger.de/static/images/muscles/main/muscle-2.e1e1205a3202.svg",
+          "image_url_secondary": "https://wger.de/static/images/muscles/secondary/muscle-2.74ea636ad97b.svg"
+        }
+      ],
+      "muscles_secondary": [
+        {
+          "id": 9,
+          "name": "Trapezius",
+          "name_en": "",
+          "is_front": false,
+          "image_url_main": "https://wger.de/static/images/muscles/main/muscle-9.b491050a7108.svg",
+          "image_url_secondary": "https://wger.de/static/images/muscles/secondary/muscle-9.be1b5e41906b.svg"
+        },
+        {
+          "id": 5,
+          "name": "Triceps brachii",
+          "name_en": "Triceps",
+          "is_front": false,
+          "image_url_main": "https://wger.de/static/images/muscles/main/muscle-5.8a2b934b5486.svg",
+          "image_url_secondary": "https://wger.de/static/images/muscles/secondary/muscle-5.68eb84d675a5.svg"
+        }
+      ],
+      "equipment": [
+        {
+          "id": 3,
+          "name": "Dumbbell"
+        }
+      ],
+      "license": {
+        "id": 1,
+        "full_name": " Creative Commons Attribution Share Alike 3",
+        "short_name": "CC-BY-SA 3",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/deed.en"
+      },
+      "license_author": "trzr23",
+      "images": [],
+      "translations": [
+        {
+          "id": 228,
+          "uuid": "880bff63-6798-4ffc-a818-b2a1ccfec0f7",
+          "name": "Arnold Press",
+          "exercise": 20,
+          "description": "<p>Zwei Kurzhanteln mit den Handflächen nach innen vor der Brust halten, Ellbogen unterhalb der Handgelenke.</p>\n<p>Ellbogen nach außen bringen und Hanteln über den Kopf heben. Drehung kommt aus dem Ellbogen, nicht aus den Armen!</p>\n<p>Wenn die Arme durchgestreckt sind, die gleiche Bewegung rückwärts ausführen.</p>\n",
+          "description_source": "Zwei Kurzhanteln mit den Handflächen nach innen vor der Brust halten, Ellbogen unterhalb der Handgelenke.\n\nEllbogen nach außen bringen und Hanteln über den Kopf heben. Drehung kommt aus dem Ellbogen, nicht aus den Armen!\n\nWenn die Arme durchgestreckt sind, die gleiche Bewegung rückwärts ausführen.",
+          "created": "2023-08-06T10:17:17.349574+02:00",
+          "language": 1,
+          "aliases": [],
+          "notes": [],
+          "license": 1,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "trzr23",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "trzr23",
+            "bloody_disgrace"
+          ]
+        },
+        {
+          "id": 227,
+          "uuid": "53ca25b3-61d9-4f72-bfdb-492b83484ff5",
+          "name": "Arnold Shoulder Press",
+          "exercise": 20,
+          "description": "<p>Sit on a bench with your back supported. Hold a pair of dumbbells in front of your shoulders, palms facing you and elbows in front of your body.</p>\n<p>Press the dumbbells overhead while rotating your hands, so that your palms face forward at the top. Stop just before your elbows lock out.</p>\n<p>Reverse the movement under control: lower the dumbbells and turn your palms back towards you until you are in the starting position again.</p>\n<p>As shown here: https://www.youtube.com/watch?v=vj2w851ZHRM</p>\n",
+          "description_source": "Sit on a bench with your back supported. Hold a pair of dumbbells in front of your shoulders, palms facing you and elbows in front of your body.\n\nPress the dumbbells overhead while rotating your hands, so that your palms face forward at the top. Stop just before your elbows lock out.\n\nReverse the movement under control: lower the dumbbells and turn your palms back towards you until you are in the starting position again.\n\nAs shown here: https://www.youtube.com/watch?v=vj2w851ZHRM",
+          "created": "2023-08-06T10:17:17.349574+02:00",
+          "language": 2,
+          "aliases": [
+            {
+              "id": 611,
+              "uuid": "eb28e42d-9101-477c-a86e-288e922f55f0",
+              "alias": "Schwarzenegger Press"
+            },
+            {
+              "id": 613,
+              "uuid": "c003f1be-c2b3-4450-a394-ad406c6874d3",
+              "alias": "Palm-to-Palm Overhead Press"
+            },
+            {
+              "id": 610,
+              "uuid": "5fd0884f-3b72-4ad0-8808-ab7f18634d2f",
+              "alias": "Rotational Dumbbell Press"
+            },
+            {
+              "id": 612,
+              "uuid": "7419c7fc-c273-4edb-a077-0576bac44186",
+              "alias": "Dumbbell Corkscrew Press"
+            }
+          ],
+          "notes": [],
+          "license": 1,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "trzr23",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "trzr23"
+          ]
+        },
+        {
+          "id": 5254,
+          "uuid": "0d879c47-1df6-456b-80a1-124e98a70174",
+          "name": "Desenvolvimento Arnold",
+          "exercise": 20,
+          "description": "<p>Sentado em um banco com as costas apoiadas, segure os halteres na altura dos ombros com as palmas voltadas para você. Empurre os halteres para cima girando as mãos durante a subida, até que as palmas fiquem voltadas para a frente no topo, e desça pelo mesmo caminho de forma controlada.</p>\n",
+          "description_source": "Sentado em um banco com as costas apoiadas, segure os halteres na altura dos ombros com as palmas voltadas para você. Empurre os halteres para cima girando as mãos durante a subida, até que as palmas fiquem voltadas para a frente no topo, e desça pelo mesmo caminho de forma controlada.",
+          "created": "2026-10-24T15:57:21.404206+02:00",
+          "language": 7,
+          "aliases": [],
+          "notes": [],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "jptjptjptjpt",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "jptjptjptjpt"
+          ]
+        },
+        {
+          "id": 2563,
+          "uuid": "b495ad6f-e0b0-462e-a230-89c96fe39a4d",
+          "name": "Press Arnold",
+          "exercise": 20,
+          "description": "<p>Siéntate en un banco con la espalda bien apoyada. Sostén un par de mancuernas frente a tus hombros, con las palmas de las manos mirando hacia tu cuerpo. A medida que empujas las mancuernas hacia arriba, rota las muñecas de forma que al final del movimiento tus palmas miren hacia el frente. Invierte el movimiento de forma controlada para volver a la posición inicial.</p>\n",
+          "description_source": "Siéntate en un banco con la espalda bien apoyada. Sostén un par de mancuernas frente a tus hombros, con las palmas de las manos mirando hacia tu cuerpo. A medida que empujas las mancuernas hacia arriba, rota las muñecas de forma que al final del movimiento tus palmas miren hacia el frente. Invierte el movimiento de forma controlada para volver a la posición inicial.",
+          "created": "2025-08-18T07:44:14.478339+02:00",
+          "language": 4,
+          "aliases": [],
+          "notes": [],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "wgerjhn",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "wgerjhn"
+          ]
+        },
+        {
+          "id": 5231,
+          "uuid": "e5ae63fc-4b7e-4d1d-b743-ce05a6812e5d",
+          "name": "Жим Арнольда з гантелями",
+          "exercise": 20,
+          "description": "<p>🧎‍♂️ Вихідне положення</p>\n<ol>\n<li>Налаштування лави: Встановіть спинку лави вертикально або під невеликим кутом (приблизно 85–90 градусів).</li>\n<li>Позиція тіла: Сядьте на лаву, щільно притисніть спину та сідниці до сидіння, поставте стопи надійно та широко на підлогу для максимального балансу.</li>\n<li>Початковий хват: Підніміть гантелі до рівня плечей. Розверніть кисті так, щоб долоні були спрямовані до вашого обличчя (супінований хват), а лікті знаходилися перед корпусом.</li>\n<li>Старт: Напружте м'язи кору, зведіть лопатки та зафіксуйте погляд суворо перед собою.</li>\n</ol>\n<p>🏃‍♂️ Техніка виконання</p>\n<ol>\n<li>Жим та розворот (видих): На видиху почніть витискати гантелі вгору над головою. Одночасно з підйомом плавно розвертайте кисті назовні так, щоб у верхній точці долоні дивилися вже вперед від вас.</li>\n<li>Фіксація вгорі: Зупиніть рух за мить до повного випрямлення рук. Не замикайте ліктьові суглоби (без «локдауну»), щоб утримувати постійну напругу в дельтах.</li>\n<li>Опускання та зведення (вдих): На вдиху підконтрольно опускайте гантелі вниз, виконуючи зворотний розворот кистей долонями до обличчя. Одночасно з цим зводьте лікті перед собою.</li>\n<li>Повернення до старту: Завершіть рух, коли гантелі повернуться у вихідну точку на рівні плечей, а лікті знову зійдуться попереду, готові до наступного повторення.</li>\n</ol>\n",
+          "description_source": "🧎‍♂️ Вихідне положення\n\n1. Налаштування лави: Встановіть спинку лави вертикально або під невеликим кутом (приблизно 85–90 градусів).\n2. Позиція тіла: Сядьте на лаву, щільно притисніть спину та сідниці до сидіння, поставте стопи надійно та широко на підлогу для максимального балансу.\n3. Початковий хват: Підніміть гантелі до рівня плечей. Розверніть кисті так, щоб долоні були спрямовані до вашого обличчя (супінований хват), а лікті знаходилися перед корпусом.\n4. Старт: Напружте м'язи кору, зведіть лопатки та зафіксуйте погляд суворо перед собою.\n\n🏃‍♂️ Техніка виконання\n\n1. Жим та розворот (видих): На видиху почніть витискати гантелі вгору над головою. Одночасно з підйомом плавно розвертайте кисті назовні так, щоб у верхній точці долоні дивилися вже вперед від вас.\n2. Фіксація вгорі: Зупиніть рух за мить до повного випрямлення рук. Не замикайте ліктьові суглоби (без «локдауну»), щоб утримувати постійну напругу в дельтах.\n3. Опускання та зведення (вдих): На вдиху підконтрольно опускайте гантелі вниз, виконуючи зворотний розворот кистей долонями до обличчя. Одночасно з цим зводьте лікті перед собою.\n4. Повернення до старту: Завершіть рух, коли гантелі повернуться у вихідну точку на рівні плечей, а лікті знову зійдуться попереду, готові до наступного повторення.",
+          "created": "2026-10-14T19:38:55.288215+02:00",
+          "language": 15,
+          "aliases": [
+            {
+              "id": 966,
+              "uuid": "80d754dd-fa4c-49b4-9d48-08cc934886a9",
+              "alias": "жим Шварценеггера"
+            },
+            {
+              "id": 967,
+              "uuid": "2ec6a7b7-8576-41b1-8279-81ea76e40101",
+              "alias": "жим з розворотом кистей"
+            },
+            {
+              "id": 968,
+              "uuid": "5a7af518-edae-4309-8c8b-428d25072524",
+              "alias": "ротаційний жим з гантелями"
+            }
+          ],
+          "notes": [
+            {
+              "id": 1050,
+              "uuid": "76e911dc-1b2e-4e1d-8725-ec08a59b235e",
+              "translation": 5231,
+              "comment": "Повністю випрямляючи руки у верхній точці, ви переносите всю вагу з дельтоподібних м'язів на кістки та ліктьові суглоби, що знижує ефективність вправи та є травмонебезпечним."
+            },
+            {
+              "id": 1051,
+              "uuid": "0514c078-d5cf-4ccf-a268-bb3a81119957",
+              "translation": 5231,
+              "comment": "Жим Арнольда — це технічно складна вправа, яка задіює м'язи-ротатори плеча. Завжди використовуйте трохи меншу вагу, ніж у класичному армійському жимі, та виконуйте рух без ривків під повним контролем."
+            }
+          ],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "aom44ja6w@mozmail.com",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "aom44ja6w@mozmail.com"
+          ]
+        }
+      ],
+      "variation_group": "e3388987-305b-43b8-9e90-c3bce376b203",
+      "videos": [],
+      "author_history": [
+        "trzr23"
+      ],
+      "total_authors_history": [
+        "trzr23",
+        "aom44ja6w@mozmail.com",
+        "jptjptjptjpt",
+        "bloody_disgrace",
+        "wgerjhn"
+      ]
+    },
+    {
+      "id": 31,
+      "uuid": "f2733700-aa5d-4df7-bc52-1876ab4fb479",
+      "created": "2023-08-06T10:17:17.422900+02:00",
+      "last_update": "2024-01-17T11:21:01.706493+01:00",
+      "last_update_global": "2026-10-24T16:00:18.963699+02:00",
+      "category": {
+        "id": 8,
+        "name": "Arms"
+      },
+      "muscles": [],
+      "muscles_secondary": [],
+      "equipment": [
+        {
+          "id": 3,
+          "name": "Dumbbell"
+        }
+      ],
+      "license": {
+        "id": 1,
+        "full_name": " Creative Commons Attribution Share Alike 3",
+        "short_name": "CC-BY-SA 3",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/deed.en"
+      },
+      "license_author": "GrosseHund",
+      "images": [
+        {
+          "id": 665,
+          "uuid": "92f6451b-f89d-49d6-9531-8970ea420d97",
+          "exercise": 31,
+          "exercise_uuid": "f2733700-aa5d-4df7-bc52-1876ab4fb479",
+          "image": "https://wger.de/media/exercise-images/31/92f6451b-f89d-49d6-9531-8970ea420d97.png",
+          "thumbnails": {
+            "small": "https://wger.de/media/exercise-images/31/92f6451b-f89d-49d6-9531-8970ea420d97.png.200x200_q85.png",
+            "medium": "https://wger.de/media/exercise-images/31/92f6451b-f89d-49d6-9531-8970ea420d97.png.400x400_q85.png"
+          },
+          "is_main": true,
+          "style": "4",
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [],
+          "is_ai_generated": true
+        }
+      ],
+      "translations": [
+        {
+          "id": 677,
+          "uuid": "8e9d8968-323d-468c-9174-8cf11a105fad",
+          "name": "Axe Hold",
+          "exercise": 31,
+          "description": "<p>Nehmen Sie die Hanteln und strecken Sie die Arme zur Seite. Halten Sie sie so lange wie möglich.</p>\n",
+          "description_source": "Nehmen Sie die Hanteln und strecken Sie die Arme zur Seite. Halten Sie sie so lange wie möglich.",
+          "created": "2023-08-06T10:17:17.349574+02:00",
+          "language": 1,
+          "aliases": [],
+          "notes": [],
+          "license": 1,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "GrosseHund",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "Wunschcoach",
+            "GrosseHund"
+          ]
+        },
+        {
+          "id": 289,
+          "uuid": "6add5973-86d0-4543-928a-6bb8b3f34efc",
+          "name": "Axe Hold",
+          "exercise": 31,
+          "description": "<p>Hold a dumbbell in each hand and raise your straight arms out to the sides to shoulder height. Hold this position for as long as you can.</p>\n",
+          "description_source": "Hold a dumbbell in each hand and raise your straight arms out to the sides to shoulder height. Hold this position for as long as you can.",
+          "created": "2023-08-06T10:17:17.349574+02:00",
+          "language": 2,
+          "aliases": [],
+          "notes": [],
+          "license": 1,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "GrosseHund",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "GrosseHund"
+          ]
+        },
+        {
+          "id": 5255,
+          "uuid": "f64fb21e-3a31-4829-aaec-785570189865",
+          "name": "Isometria lateral com halteres",
+          "exercise": 31,
+          "description": "<p>Segure dois halteres e estenda os braços para as laterais, na altura dos ombros, mantendo a posição o máximo de tempo que conseguir.</p>\n",
+          "description_source": "Segure dois halteres e estenda os braços para as laterais, na altura dos ombros, mantendo a posição o máximo de tempo que conseguir.",
+          "created": "2026-10-24T15:57:21.861253+02:00",
+          "language": 7,
+          "aliases": [],
+          "notes": [],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "jptjptjptjpt",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "jptjptjptjpt"
+          ]
+        },
+        {
+          "id": 2549,
+          "uuid": "c76fcf70-2c8c-48ce-854d-1f53568c61cc",
+          "name": "Sostenimiento Lateral Isométrico",
+          "exercise": 31,
+          "description": "<p>Toma un par de mancuernas, extiende los brazos hacia los lados y mantén la posición el mayor tiempo que puedas.</p>\n",
+          "description_source": "Toma un par de mancuernas, extiende los brazos hacia los lados y mantén la posición el mayor tiempo que puedas.",
+          "created": "2025-08-18T06:38:22.678816+02:00",
+          "language": 4,
+          "aliases": [],
+          "notes": [],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "wgerjhn",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "wgerjhn"
+          ]
+        },
+        {
+          "id": 5232,
+          "uuid": "b0cc387f-f32f-4c08-82de-4dcff845ff04",
+          "name": "Утримання гантелей перед собою",
+          "exercise": 31,
+          "description": "<p>🧎‍♂️ Вихідне положення</p>\n<ol>\n<li>Позиція тіла: Станьте рівно, поставте стопи на ширині плечей для надійного та стабільного балансу</li>\n<li>Хват: Візьміться за гантелі нейтральним хватом (долоні дивляться одна на одну) або хватом зверху (долоні вниз)</li>\n<li>Постава: Опустіть лопатки вниз, розправте грудну клітку, міцно напружте прес і сідниці, щоб зафіксувати поперек</li>\n<li>Старт: Підніміть прямі руки з гантелями перед собою до рівня плечей (або злегка розведіть по діагоналі)</li>\n</ol>\n<p>🏃‍♂️ Техніка виконання</p>\n<ol>\n<li>Фіксація: Зупиніть руки на рівні очей чи плечей, зафіксувавши їх у повністю нерухомому положенні</li>\n<li>Контроль ліктів: Тримайте руки випрямленими, але залишайте лікті мінімально «м'якими» (без жорсткого замикання суглоба)</li>\n<li>Дихання: Утримуйте вагу якомога довше (на максимальний час), при цьому дихайте ритмічно, глибоко і без затримок</li>\n<li>Повернення: Після завершення часу плавно та підконтрольно опустіть гантелі вниз до стегон, не кидаючи вагу різко</li>\n</ol>\n",
+          "description_source": "🧎‍♂️ Вихідне положення\n\n1. Позиція тіла: Станьте рівно, поставте стопи на ширині плечей для надійного та стабільного балансу\n2. Хват: Візьміться за гантелі нейтральним хватом (долоні дивляться одна на одну) або хватом зверху (долоні вниз)\n3. Постава: Опустіть лопатки вниз, розправте грудну клітку, міцно напружте прес і сідниці, щоб зафіксувати поперек\n4. Старт: Підніміть прямі руки з гантелями перед собою до рівня плечей (або злегка розведіть по діагоналі)\n\n🏃‍♂️ Техніка виконання\n\n1. Фіксація: Зупиніть руки на рівні очей чи плечей, зафіксувавши їх у повністю нерухомому положенні\n2. Контроль ліктів: Тримайте руки випрямленими, але залишайте лікті мінімально «м'якими» (без жорсткого замикання суглоба)\n3. Дихання: Утримуйте вагу якомога довше (на максимальний час), при цьому дихайте ритмічно, глибоко і без затримок\n4. Повернення: Після завершення часу плавно та підконтрольно опустіть гантелі вниз до стегон, не кидаючи вагу різко",
+          "created": "2026-10-14T19:40:30.470402+02:00",
+          "language": 15,
+          "aliases": [
+            {
+              "id": 969,
+              "uuid": "bf625bfe-72a2-49e9-8e1b-d84039f45f49",
+              "alias": "статичне утримання гантелей"
+            },
+            {
+              "id": 970,
+              "uuid": "a7770c84-a100-425b-8ab2-1a40bd552862",
+              "alias": "утримання ваги на витягнутих руках"
+            },
+            {
+              "id": 971,
+              "uuid": "b75d34d6-4e14-4777-8261-be33e03da1b6",
+              "alias": "«Сокира» з гантелями"
+            }
+          ],
+          "notes": [
+            {
+              "id": 1052,
+              "uuid": "c17a0089-21fe-440a-a370-6287fe12d0b4",
+              "translation": 5232,
+              "comment": "Найпоширеніша помилка — відхилення торса назад і прогин у попереку, щоб утримати вагу. Корпус має утворювати рівну та жорстку вертикальну лінію."
+            },
+            {
+              "id": 1053,
+              "uuid": "276c5641-efe0-4b64-bcf1-9e2d90f39bf8",
+              "translation": 5232,
+              "comment": "Вправа є ізометричною, тому рух повністю відсутній. М'язи плечей перебувають під безперервним пекучим навантаженням протягом усього часу утримання."
+            },
+            {
+              "id": 1054,
+              "uuid": "5248bdac-9c2f-4d34-bb3b-e68da869fd9d",
+              "translation": 5232,
+              "comment": "Оскільки руки утримуються на довгій важельній дузі, використовуйте невелику або помірну вагу. Головна мета — якісний час під навантаженням (TUT) без руйнування техніки."
+            }
+          ],
+          "license": 2,
+          "license_title": "",
+          "license_object_url": "",
+          "license_author": "aom44ja6w@mozmail.com",
+          "license_author_url": "",
+          "license_derivative_source_url": "",
+          "author_history": [
+            "aom44ja6w@mozmail.com"
+          ]
+        }
+      ],
+      "variation_group": null,
+      "videos": [],
+      "author_history": [
+        "GrosseHund"
+      ],
+      "total_authors_history": [
+        "Wunschcoach",
+        "GrosseHund",
+        "aom44ja6w@mozmail.com",
+        "jptjptjptjpt",
+        "wgerjhn"
+      ]
+    }
+  ]
+}
