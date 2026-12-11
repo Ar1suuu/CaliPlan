@@ -19,7 +19,7 @@ Feature complete for the course demo (13 Dec 2026):
 - [x] Workouts tab, create/edit form, workout detail, done today, weekly counter
 - [x] Animated rest timer, debounced search, favourites filter, adaptive two-pane library at 700 dp
 - [x] Settings persistence, daily reminder, wger attribution
-- [x] 71 unit, DAO, migration and widget tests; analyzer clean
+- [x] 79 unit, DAO, migration and widget tests; analyzer clean
 - [x] Launcher icon and release signing configuration
 
 ## Screens
