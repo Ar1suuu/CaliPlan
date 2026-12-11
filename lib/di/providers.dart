@@ -4,10 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/local/app_database.dart';
 import '../data/local/daos/exercise_dao.dart';
+import '../data/local/daos/workout_dao.dart';
 import '../data/remote/wger_api.dart';
 import '../data/repositories/exercise_repository.dart';
+import '../data/repositories/workout_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../domain/exercise.dart';
+import '../domain/workout.dart';
 
 /// Overridden in `main` after `SharedPreferences.getInstance()` resolves.
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
@@ -72,3 +75,22 @@ final exerciseProvider = Provider.family<AsyncValue<Exercise?>, int>((ref, id) {
     return null;
   });
 }, name: 'exercise');
+
+final workoutDaoProvider = Provider<WorkoutDao>((ref) {
+  return WorkoutDao(ref.watch(appDatabaseProvider));
+}, name: 'workoutDao');
+
+final workoutRepositoryProvider = Provider<WorkoutRepository>((ref) {
+  return WorkoutRepository(dao: ref.watch(workoutDaoProvider));
+}, name: 'workoutRepository');
+
+final workoutListProvider = StreamProvider<List<WorkoutSummary>>((ref) {
+  return ref.watch(workoutRepositoryProvider).watchAll();
+}, name: 'workoutList');
+
+final workoutDetailProvider = StreamProvider.family<WorkoutDetail?, int>((
+  ref,
+  workoutId,
+) {
+  return ref.watch(workoutRepositoryProvider).watchDetail(workoutId);
+}, name: 'workoutDetail');
