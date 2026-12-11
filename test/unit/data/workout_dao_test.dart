@@ -158,5 +158,42 @@ void main() {
       expect(await dao.watchSummaries().first, isEmpty);
       expect(await database.select(database.workoutLines).get(), isEmpty);
     });
+
+    test('toggles done today and counts the current week', () async {
+      final id = await dao.save(
+        const WorkoutDraft(
+          name: 'Push day',
+          lines: [WorkoutLineDraft(exerciseId: 1)],
+        ),
+      );
+      final now = DateTime.now();
+
+      expect(await dao.toggleDoneToday(id, at: now), isTrue);
+
+      var progress = await dao.watchProgress().first;
+      expect(progress.doneToday, {id});
+      expect(progress.weeklySessions, 1);
+      expect(progress.isDoneToday(id), isTrue);
+
+      expect(await dao.toggleDoneToday(id, at: now), isFalse);
+
+      progress = await dao.watchProgress().first;
+      expect(progress.doneToday, isEmpty);
+      expect(progress.weeklySessions, 0);
+    });
+
+    test('deleting a workout removes its completion logs', () async {
+      final id = await dao.save(
+        const WorkoutDraft(
+          name: 'Pull day',
+          lines: [WorkoutLineDraft(exerciseId: 2)],
+        ),
+      );
+      await dao.toggleDoneToday(id, at: DateTime.now());
+
+      await dao.deleteWorkout(id);
+
+      expect(await database.select(database.workoutLogs).get(), isEmpty);
+    });
   });
 }

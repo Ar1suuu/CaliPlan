@@ -46,6 +46,7 @@ void main() {
     await tester.tap(find.text('Workouts'));
     await _settle(tester);
 
+    expect(find.text('Weekly momentum'), findsOneWidget);
     expect(find.text('No routines yet'), findsOneWidget);
   });
 

@@ -23,6 +23,7 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
   @override
   Widget build(BuildContext context) {
     final workouts = ref.watch(workoutListProvider);
+    final progress = ref.watch(workoutProgressProvider);
     final exercises = ref.watch(exerciseListProvider);
 
     return Scaffold(
@@ -41,12 +42,21 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
             _ErrorState(onRetry: () => ref.invalidate(workoutListProvider)),
         data: (items) {
           final visible = _applyFilter(items);
+          final weeklySessions = progress.value?.weeklySessions ?? 0;
+          final doneToday = progress.value?.doneToday ?? const <int>{};
 
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(workoutListProvider),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               children: [
+                _MomentumCard(
+                  weeklySessions: weeklySessions,
+                  hasWorkouts: items.isNotEmpty,
+                ),
+                const SizedBox(height: 12),
+                _WeekStrip(items: items, doneToday: doneToday),
+                const SizedBox(height: 16),
                 _FilterRow(
                   filter: _filter,
                   onChanged: (value) => setState(() => _filter = value),
@@ -68,7 +78,8 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                   for (final workout in visible) ...[
                     _WorkoutCard(
                       workout: workout,
-                      onOpen: () => context.push('/workouts/${workout.id}/edit'),
+                      doneToday: doneToday.contains(workout.id),
+                      onOpen: () => context.push('/workouts/${workout.id}'),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -89,6 +100,278 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
       case _WorkoutFilter.custom:
         return items.where((item) => item.weekday == null).toList();
     }
+  }
+}
+
+class _MomentumCard extends StatelessWidget {
+  const _MomentumCard({
+    required this.weeklySessions,
+    required this.hasWorkouts,
+  });
+
+  final int weeklySessions;
+  final bool hasWorkouts;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.colors;
+    const target = 5;
+    final value = (weeklySessions / target).clamp(0.0, 1.0);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [colors.surfaceElevated, colors.surface],
+          ),
+          border: Border.all(color: colors.divider),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -24,
+              bottom: -30,
+              child: Icon(
+                Icons.local_fire_department_outlined,
+                size: 120,
+                color: colors.accent.withValues(alpha: 0.08),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.insights_outlined,
+                        size: 18,
+                        color: colors.accent,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Weekly momentum',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceSunken,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'THIS WEEK',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.textSecondary,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '$weeklySessions',
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          color: colors.accentText,
+                          fontWeight: FontWeight.w800,
+                          height: 1,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 3),
+                        child: Text(
+                          'of $target sessions',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        hasWorkouts ? '${(value * 100).round()}%' : 'Start',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: colors.accentText,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: value,
+                      minHeight: 8,
+                      backgroundColor: colors.surfaceSunken,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    weeklySessions == 0
+                        ? 'Complete a routine to start the week.'
+                        : 'Every logged session counts, even a short one.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeekStrip extends StatelessWidget {
+  const _WeekStrip({required this.items, required this.doneToday});
+
+  final List<WorkoutSummary> items;
+  final Set<int> doneToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.colors;
+    final today = DateTime.now().weekday;
+    final scheduledDays = items
+        .map((item) => item.weekday)
+        .whereType<int>()
+        .toSet();
+    final doneDays = items
+        .where((item) => doneToday.contains(item.id))
+        .map((item) => item.weekday)
+        .whereType<int>()
+        .toSet();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Row(
+            children: [
+              Text(
+                'WEEK AT A GLANCE',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.textSecondary,
+                  letterSpacing: 1,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                weekdayLabel(today),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.accentText,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (var day = 1; day <= 7; day++)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _DayTile(
+                    day: day,
+                    isToday: day == today,
+                    isScheduled: scheduledDays.contains(day),
+                    isDone: doneDays.contains(day),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _DayTile extends StatelessWidget {
+  const _DayTile({
+    required this.day,
+    required this.isToday,
+    required this.isScheduled,
+    required this.isDone,
+  });
+
+  final int day;
+  final bool isToday;
+  final bool isScheduled;
+  final bool isDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.colors;
+    final active = isToday;
+    final dotColor = isDone
+        ? colors.success
+        : isScheduled
+        ? colors.accent
+        : Colors.transparent;
+
+    return Semantics(
+      label:
+          '${weekdayNames[day - 1]}${isToday ? ', today' : ''}'
+          '${isScheduled ? ', scheduled' : ''}${isDone ? ', completed' : ''}',
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? colors.surfaceElevated : colors.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: active ? colors.accent : colors.divider,
+            width: active ? 1.4 : 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              weekdayShortLabel(day),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: active ? colors.accentText : colors.textSecondary,
+                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '$day',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: active ? colors.accentText : colors.textPrimary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              width: 5,
+              height: 5,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -147,9 +430,14 @@ class _FilterChip extends StatelessWidget {
 }
 
 class _WorkoutCard extends StatelessWidget {
-  const _WorkoutCard({required this.workout, required this.onOpen});
+  const _WorkoutCard({
+    required this.workout,
+    required this.doneToday,
+    required this.onOpen,
+  });
 
   final WorkoutSummary workout;
+  final bool doneToday;
   final VoidCallback onOpen;
 
   @override
@@ -207,6 +495,24 @@ class _WorkoutCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (doneToday)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.successContainer,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        'DONE TODAY',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colors.onSuccessContainer,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ),
                 ],
               ),
               if (workout.notes.isNotEmpty) ...[
