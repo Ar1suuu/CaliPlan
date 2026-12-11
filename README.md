@@ -1,11 +1,11 @@
 # CaliPlan
 
-CaliPlan is an offline-first calisthenics workout planner for Android, built with
-Flutter (Dart). Browse bodyweight exercises from the public wger API, save
+CaliPlan is an offline-first calisthenics workout planner for Android and iOS,
+built with Flutter (Dart). Browse bodyweight exercises from the public wger API, save
 favourites, build weekly workouts with sets and reps, log today's session, and
 get a daily training reminder.
 
-**Track:** Flutter (Dart) · **Course:** Android Development · **Demo:** 14.12.2026
+**Platforms:** Android + iOS · **Track:** Flutter (Dart) · **Course:** Android Development · **Demo:** 14.12.2026
 
 ## Status
 
