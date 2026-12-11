@@ -5,6 +5,8 @@ import '../../core/constants.dart';
 import '../../di/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/brand_app_bar.dart';
+import 'last_sync_notifier.dart';
+import 'reminder_settings_notifier.dart';
 import 'theme_mode_notifier.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -37,8 +39,55 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       return;
     }
 
+    ref.read(lastSyncProvider.notifier).markSynced();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${result.valueOrNull} exercises synced')),
+    );
+  }
+
+  Future<void> _pickReminderTime() async {
+    final reminder = ref.read(reminderSettingsProvider);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: reminder.time.hour,
+        minute: reminder.time.minute,
+      ),
+    );
+    if (picked == null) {
+      return;
+    }
+    await ref.read(reminderSettingsProvider.notifier).setTime(picked);
+  }
+
+  Future<void> _toggleReminder(bool value) async {
+    final granted = await ref
+        .read(reminderSettingsProvider.notifier)
+        .setEnabled(value);
+    if (!granted && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Notification permission is required for reminders.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _sendTestNotification() async {
+    final sent = await ref
+        .read(reminderSchedulerProvider)
+        .showTestNotification();
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          sent
+              ? 'Test notification sent.'
+              : 'Notification permission was denied.',
+        ),
+      ),
     );
   }
 
@@ -47,8 +96,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
     final colors = context.colors;
     final themeMode = ref.watch(themeModeProvider);
+    final reminder = ref.watch(reminderSettingsProvider);
+    final lastSync = ref.watch(lastSyncProvider);
     final exercises = ref.watch(exerciseListProvider);
     final cachedCount = exercises.value?.length ?? 0;
+    final reminderTime = TimeOfDay(
+      hour: reminder.time.hour,
+      minute: reminder.time.minute,
+    ).format(context);
 
     return Scaffold(
       appBar: BrandAppBar(synced: cachedCount > 0),
@@ -102,11 +157,67 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           _SettingsSection(
+            icon: Icons.notifications_none,
+            title: 'Daily reminder',
+            child: Column(
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Remind me to train'),
+                  subtitle: Text(
+                    reminder.enabled
+                        ? 'Saved for $reminderTime on this device'
+                        : 'Off',
+                  ),
+                  value: reminder.enabled,
+                  onChanged: _toggleReminder,
+                ),
+                if (reminder.enabled) ...[
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.schedule),
+                    title: const Text('Reminder time'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          reminderTime,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: colors.accentText,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.chevron_right),
+                      ],
+                    ),
+                    onTap: _pickReminderTime,
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.notifications_active_outlined),
+                    title: const Text('Send test notification'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: _sendTestNotification,
+                  ),
+                ],
+                Text(
+                  'Saved for $reminderTime. Background delivery runs on '
+                  'Android and iOS.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _SettingsSection(
             icon: Icons.cloud_sync_outlined,
             title: 'Offline & sync',
             child: Column(
               children: [
                 _InfoRow(label: 'Cached exercises', value: '$cachedCount'),
+                _InfoRow(label: 'Last sync', value: _relative(lastSync)),
                 _InfoRow(label: 'Storage', value: 'On-device SQLite'),
                 const SizedBox(height: 10),
                 SizedBox(
@@ -253,4 +364,21 @@ class _InfoRow extends StatelessWidget {
       ),
     );
   }
+}
+
+String _relative(DateTime? value) {
+  if (value == null) {
+    return 'Never';
+  }
+  final difference = DateTime.now().difference(value);
+  if (difference.inMinutes < 1) {
+    return 'Just now';
+  }
+  if (difference.inHours < 1) {
+    return '${difference.inMinutes}m ago';
+  }
+  if (difference.inDays < 1) {
+    return '${difference.inHours}h ago';
+  }
+  return '${difference.inDays}d ago';
 }
