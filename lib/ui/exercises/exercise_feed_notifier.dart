@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../di/providers.dart';
@@ -109,6 +111,7 @@ final exerciseFeedProvider =
     );
 
 class ExerciseFeedNotifier extends Notifier<ExerciseFeedState> {
+  static const Duration searchDebounce = Duration(milliseconds: 300);
   static const Duration staleAfter = Duration(hours: 6);
 
   String _query = '';
@@ -117,10 +120,16 @@ class ExerciseFeedNotifier extends Notifier<ExerciseFeedState> {
   bool _isSyncing = false;
   String? _error;
   String? _notice;
+  Timer? _debounce;
+  bool _registeredDispose = false;
 
   @override
   ExerciseFeedState build() {
     final async = ref.watch(exerciseListProvider);
+    if (!_registeredDispose) {
+      _registeredDispose = true;
+      ref.onDispose(() => _debounce?.cancel());
+    }
     return ExerciseFeedState(
       exercises: async.value ?? const [],
       query: _query,
@@ -135,8 +144,12 @@ class ExerciseFeedNotifier extends Notifier<ExerciseFeedState> {
 
   void setQuery(String value) {
     _query = value;
-    _debouncedQuery = value;
-    state = state.copyWith(query: value, debouncedQuery: value);
+    state = state.copyWith(query: value);
+    _debounce?.cancel();
+    _debounce = Timer(searchDebounce, () {
+      _debouncedQuery = value;
+      state = state.copyWith(debouncedQuery: value);
+    });
   }
 
   void setMuscle(String? value) {
@@ -145,6 +158,7 @@ class ExerciseFeedNotifier extends Notifier<ExerciseFeedState> {
   }
 
   void clearFilters() {
+    _debounce?.cancel();
     _query = '';
     _debouncedQuery = '';
     _muscle = null;
