@@ -46,7 +46,7 @@ void main() {
     await tester.tap(find.text('Workouts'));
     await _settle(tester);
 
-    expect(find.text('Your weekly plan'), findsOneWidget);
+    expect(find.text('No routines yet'), findsOneWidget);
   });
 
   testWidgets('settings switches the app to dark mode', (tester) async {
