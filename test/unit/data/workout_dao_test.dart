@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:caliplan/data/local/app_database.dart';
 import 'package:caliplan/data/local/daos/exercise_dao.dart';
 import 'package:caliplan/data/local/daos/workout_dao.dart';
@@ -114,13 +116,30 @@ void main() {
         ),
       );
 
-      await dao.addExercise(workoutId: id, exerciseId: 3, sets: 4, reps: 6);
-      final detail = await dao.watchDetail(id).first;
+      final first = Completer<WorkoutDetail>();
+      final updated = Completer<WorkoutDetail>();
+      final subscription = dao.watchDetail(id).listen((detail) {
+        if (detail == null) {
+          return;
+        }
+        if (!first.isCompleted) {
+          first.complete(detail);
+        } else if (detail.lines.length == 2 && !updated.isCompleted) {
+          updated.complete(detail);
+        }
+      });
+      addTearDown(subscription.cancel);
+      final initial = await first.future;
+      expect(initial.lines, hasLength(1));
 
-      expect(detail!.lines.map((line) => line.exerciseName), [
+      await dao.addExercise(workoutId: id, exerciseId: 3, sets: 4, reps: 6);
+      final detail = await updated.future.timeout(const Duration(seconds: 2));
+
+      expect(detail.lines.map((line) => line.exerciseName), [
         'Push-up',
         'Dip',
       ]);
+      expect(detail.summary.exerciseCount, 2);
       expect(detail.lines.last.position, 1);
       expect(detail.lines.last.sets, 4);
       expect(detail.lines.last.reps, 6);

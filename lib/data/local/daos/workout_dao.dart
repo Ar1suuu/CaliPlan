@@ -40,38 +40,47 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
   }
 
   Stream<WorkoutDetail?> watchDetail(int workoutId) {
-    final workoutQuery = select(workouts)
-      ..where((row) => row.id.equals(workoutId));
+    final query =
+        select(workouts).join([
+            leftOuterJoin(
+              workoutLines,
+              workoutLines.workoutId.equalsExp(workouts.id),
+            ),
+            leftOuterJoin(
+              exercises,
+              exercises.id.equalsExp(workoutLines.exerciseId),
+            ),
+          ])
+          ..where(workouts.id.equals(workoutId))
+          ..orderBy([OrderingTerm.asc(workoutLines.position)]);
 
-    return workoutQuery.watchSingleOrNull().asyncMap((workout) async {
-      if (workout == null) {
+    // Watching the join keeps the detail in sync when a line is added,
+    // reordered or removed without touching the workouts row.
+    return query.watch().map((rows) {
+      if (rows.isEmpty) {
         return null;
       }
-      final lineQuery =
-          select(workoutLines).join([
-              innerJoin(
-                exercises,
-                exercises.id.equalsExp(workoutLines.exerciseId),
-              ),
-            ])
-            ..where(workoutLines.workoutId.equals(workoutId))
-            ..orderBy([OrderingTerm.asc(workoutLines.position)]);
-      final rows = await lineQuery.get();
-      final lines = rows
-          .map((row) {
-            final line = row.readTable(workoutLines);
-            final exercise = row.readTable(exercises);
-            return WorkoutLine(
-              id: line.id,
-              exerciseId: line.exerciseId,
-              exerciseName: exercise.name,
-              sets: line.sets,
-              reps: line.reps,
-              position: line.position,
-              imageUrl: exercise.imageUrl,
-            );
-          })
-          .toList(growable: false);
+
+      final workout = rows.first.readTable(workouts);
+      final lines = <WorkoutLine>[];
+      for (final row in rows) {
+        final line = row.readTableOrNull(workoutLines);
+        final exercise = row.readTableOrNull(exercises);
+        if (line == null || exercise == null) {
+          continue;
+        }
+        lines.add(
+          WorkoutLine(
+            id: line.id,
+            exerciseId: line.exerciseId,
+            exerciseName: exercise.name,
+            sets: line.sets,
+            reps: line.reps,
+            position: line.position,
+            imageUrl: exercise.imageUrl,
+          ),
+        );
+      }
 
       return WorkoutDetail(
         summary: WorkoutSummary(

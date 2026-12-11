@@ -34,9 +34,9 @@ class ExerciseDetailScreen extends ConsumerWidget {
   }
 }
 
-/// The scrollable exercise detail without a [Scaffold].
+/// The scrollable detail and its add-to-workout bar, without a [Scaffold].
 ///
-/// Reused by the phone route and, later, by the wide-screen two-pane layout.
+/// Reused by the phone route and by the wide-screen two-pane layout.
 class ExerciseDetailView extends ConsumerWidget {
   const ExerciseDetailView({
     super.key,
@@ -52,6 +52,7 @@ class ExerciseDetailView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(exerciseProvider(exerciseId));
+    final exercise = async.value;
 
     return Column(
       children: [
@@ -80,6 +81,11 @@ class ExerciseDetailView extends ConsumerWidget {
             },
           ),
         ),
+        if (exercise != null)
+          _BottomBar(
+            exercise: exercise,
+            onAdd: () => _addToWorkout(context, ref, exercise),
+          ),
       ],
     );
   }
@@ -307,6 +313,39 @@ class _Hero extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.exercise, required this.onAdd});
+
+  final Exercise exercise;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.canvas,
+        border: Border(top: BorderSide(color: colors.divider)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: SizedBox(
+            height: 52,
+            child: FilledButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add),
+              label: const Text('Add to workout'),
+            ),
+          ),
         ),
       ),
     );
@@ -597,6 +636,160 @@ class _MissingExercise extends StatelessWidget {
   }
 }
 
+class _AddToWorkoutSheet extends ConsumerStatefulWidget {
+  const _AddToWorkoutSheet({required this.exercise});
+
+  final Exercise exercise;
+
+  @override
+  ConsumerState<_AddToWorkoutSheet> createState() => _AddToWorkoutSheetState();
+}
+
+class _AddToWorkoutSheetState extends ConsumerState<_AddToWorkoutSheet> {
+  int? _addingId;
+
+  Future<void> _add(int workoutId, String name) async {
+    setState(() => _addingId = workoutId);
+    final result = await ref
+        .read(workoutRepositoryProvider)
+        .addExercise(workoutId: workoutId, exerciseId: widget.exercise.id);
+    if (!mounted) {
+      return;
+    }
+    if (result.isFailure) {
+      setState(() => _addingId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.messageOrNull ?? 'Could not add the exercise.'),
+        ),
+      );
+      return;
+    }
+    Navigator.pop(context, name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.colors;
+    final workouts = ref.watch(workoutListProvider);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Add to workout', style: theme.textTheme.headlineSmall),
+            const SizedBox(height: 4),
+            Text(
+              widget.exercise.name,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            workouts.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              error: (error, stack) => Text(
+                'Could not read routines.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.error,
+                ),
+              ),
+              data: (items) {
+                if (items.isEmpty) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'No routines yet. Create one first, then come back.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: () => Navigator.pop(context, ''),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Create a routine'),
+                      ),
+                    ],
+                  );
+                }
+
+                return ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 340),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: items.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 6),
+                    itemBuilder: (context, index) {
+                      final workout = items[index];
+                      final isAdding = _addingId == workout.id;
+                      return ListTile(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        tileColor: colors.surfaceSunken,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        leading: CircleAvatar(
+                          backgroundColor: colors.accent.withValues(
+                            alpha: 0.16,
+                          ),
+                          child: Icon(
+                            Icons.fitness_center,
+                            size: 18,
+                            color: colors.accentText,
+                          ),
+                        ),
+                        title: Text(
+                          workout.name,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        subtitle: Text(
+                          '${workout.exerciseCount} exercises'
+                          '${workout.weekday == null ? '' : ' · ${_weekday(workout.weekday!)}'}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        trailing: isAdding
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Icon(
+                                Icons.add_circle_outline,
+                                color: colors.accent,
+                              ),
+                        onTap: _addingId == null
+                            ? () => _add(workout.id, workout.name)
+                            : null,
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> _toggleFavourite(
   BuildContext context,
   WidgetRef ref,
@@ -612,6 +805,33 @@ Future<void> _toggleFavourite(
       ),
     );
   }
+}
+
+Future<void> _addToWorkout(
+  BuildContext context,
+  WidgetRef ref,
+  Exercise exercise,
+) async {
+  final selection = await showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (context) => _AddToWorkoutSheet(exercise: exercise),
+  );
+  if (selection == null || !context.mounted) {
+    return;
+  }
+  if (selection.isEmpty) {
+    context.push('/workouts/new');
+    return;
+  }
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text('Added to $selection')));
+}
+
+String _weekday(int day) {
+  const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  return names[(day - 1).clamp(0, 6)];
 }
 
 List<String> _steps(String description) {
