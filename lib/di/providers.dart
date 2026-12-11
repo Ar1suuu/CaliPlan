@@ -1,7 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../background/notification_service.dart';
+import '../background/reminder_scheduler.dart';
 import '../data/local/app_database.dart';
 import '../data/local/daos/exercise_dao.dart';
 import '../data/local/daos/workout_dao.dart';
@@ -22,6 +25,16 @@ final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   return SettingsRepository(ref.watch(sharedPreferencesProvider));
 }, name: 'settingsRepository');
+
+final notificationServiceProvider = Provider<NotificationService>((ref) {
+  return NotificationService(FlutterLocalNotificationsPlugin());
+}, name: 'notificationService');
+
+final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) {
+  return ReminderScheduler(
+    notifications: ref.watch(notificationServiceProvider),
+  );
+}, name: 'reminderScheduler');
 
 /// Shared HTTP client: one base URL and timeouts for every wger call.
 final dioProvider = Provider<Dio>((ref) {
