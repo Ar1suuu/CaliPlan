@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../di/providers.dart';
 import '../../domain/exercise.dart';
+import '../settings/last_sync_notifier.dart';
 
 /// Filter and sync state for the exercise feed.
 class ExerciseFeedState {
@@ -108,6 +109,8 @@ final exerciseFeedProvider =
     );
 
 class ExerciseFeedNotifier extends Notifier<ExerciseFeedState> {
+  static const Duration staleAfter = Duration(hours: 6);
+
   String _query = '';
   String _debouncedQuery = '';
   String? _muscle;
@@ -161,11 +164,20 @@ class ExerciseFeedNotifier extends Notifier<ExerciseFeedState> {
 
     _isSyncing = false;
     if (result.isSuccess) {
+      ref.read(lastSyncProvider.notifier).markSynced();
       _notice = '${result.valueOrNull} exercises synced';
     } else {
       _error = result.messageOrNull;
     }
     state = state.copyWith(isSyncing: false, error: _error, notice: _notice);
+  }
+
+  Future<void> refreshIfStale() async {
+    final last = ref.read(lastSyncProvider);
+    if (last == null || DateTime.now().difference(last) < staleAfter) {
+      return;
+    }
+    await refresh();
   }
 
   Future<void> toggleFavourite(Exercise exercise) async {
