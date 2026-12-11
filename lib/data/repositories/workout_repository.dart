@@ -13,6 +13,16 @@ class WorkoutRepository {
   Stream<WorkoutDetail?> watchDetail(int workoutId) =>
       dao.watchDetail(workoutId);
 
+  Stream<WorkoutProgress> watchProgress() => dao.watchProgress();
+
+  Future<Result<bool>> toggleDoneToday(int workoutId) async {
+    try {
+      return Success(await dao.toggleDoneToday(workoutId));
+    } catch (error) {
+      return Failure('Could not update today\'s completion.', cause: error);
+    }
+  }
+
   Future<Result<int>> save(WorkoutDraft draft) async {
     try {
       final id = await dao.save(draft);

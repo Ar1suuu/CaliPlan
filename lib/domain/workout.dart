@@ -19,6 +19,19 @@ class WorkoutSummary {
   final DateTime createdAt;
 }
 
+/// Completion state for the workouts tab and detail screen.
+class WorkoutProgress {
+  const WorkoutProgress({this.doneToday = const {}, this.weeklySessions = 0});
+
+  /// Workout ids that have a completion log today.
+  final Set<int> doneToday;
+
+  /// Number of completion logs since Monday.
+  final int weeklySessions;
+
+  bool isDoneToday(int workoutId) => doneToday.contains(workoutId);
+}
+
 /// A saved workout with its exercises.
 class WorkoutDetail {
   const WorkoutDetail({required this.summary, required this.lines});

@@ -48,19 +48,34 @@ class WorkoutLines extends Table {
   IntColumn get position => integer().withDefault(const Constant(0))();
 }
 
-@DriftDatabase(tables: [Exercises, Favourites, Workouts, WorkoutLines])
+@DataClassName('WorkoutLogRow')
+class WorkoutLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get workoutId =>
+      integer().references(Workouts, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get completedAt => dateTime()();
+}
+
+@DriftDatabase(
+  tables: [Exercises, Favourites, Workouts, WorkoutLines, WorkoutLogs],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   AppDatabase.open() : super(driftDatabase(name: 'caliplan'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration {
     return MigrationStrategy(
       onCreate: (migrator) => migrator.createAll(),
+      onUpgrade: (migrator, from, to) async {
+        if (from < 2) {
+          await migrator.createTable(workoutLogs);
+        }
+      },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON');
       },

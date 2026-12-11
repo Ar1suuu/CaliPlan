@@ -10,8 +10,8 @@ import '../data/local/daos/exercise_dao.dart';
 import '../data/local/daos/workout_dao.dart';
 import '../data/remote/wger_api.dart';
 import '../data/repositories/exercise_repository.dart';
-import '../data/repositories/workout_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/workout_repository.dart';
 import '../domain/exercise.dart';
 import '../domain/workout.dart';
 
@@ -36,7 +36,6 @@ final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) {
   );
 }, name: 'reminderScheduler');
 
-/// Shared HTTP client: one base URL and timeouts for every wger call.
 final dioProvider = Provider<Dio>((ref) {
   final dio = Dio(
     BaseOptions(
@@ -54,7 +53,6 @@ final wgerApiProvider = Provider<WgerApi>((ref) {
   return WgerApi(ref.watch(dioProvider));
 }, name: 'wgerApi');
 
-/// The single drift database for the app. Closing the provider closes the file.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final database = AppDatabase.open();
   ref.onDispose(database.close);
@@ -65,6 +63,10 @@ final exerciseDaoProvider = Provider<ExerciseDao>((ref) {
   return ExerciseDao(ref.watch(appDatabaseProvider));
 }, name: 'exerciseDao');
 
+final workoutDaoProvider = Provider<WorkoutDao>((ref) {
+  return WorkoutDao(ref.watch(appDatabaseProvider));
+}, name: 'workoutDao');
+
 final exerciseRepositoryProvider = Provider<ExerciseRepository>((ref) {
   return ExerciseRepository(
     api: ref.watch(wgerApiProvider),
@@ -72,7 +74,10 @@ final exerciseRepositoryProvider = Provider<ExerciseRepository>((ref) {
   );
 }, name: 'exerciseRepository');
 
-/// The cached library, kept live as refreshes and favourites change it.
+final workoutRepositoryProvider = Provider<WorkoutRepository>((ref) {
+  return WorkoutRepository(dao: ref.watch(workoutDaoProvider));
+}, name: 'workoutRepository');
+
 final exerciseListProvider = StreamProvider<List<Exercise>>((ref) {
   return ref.watch(exerciseRepositoryProvider).watchAll();
 }, name: 'exerciseList');
@@ -89,14 +94,6 @@ final exerciseProvider = Provider.family<AsyncValue<Exercise?>, int>((ref, id) {
   });
 }, name: 'exercise');
 
-final workoutDaoProvider = Provider<WorkoutDao>((ref) {
-  return WorkoutDao(ref.watch(appDatabaseProvider));
-}, name: 'workoutDao');
-
-final workoutRepositoryProvider = Provider<WorkoutRepository>((ref) {
-  return WorkoutRepository(dao: ref.watch(workoutDaoProvider));
-}, name: 'workoutRepository');
-
 final workoutListProvider = StreamProvider<List<WorkoutSummary>>((ref) {
   return ref.watch(workoutRepositoryProvider).watchAll();
 }, name: 'workoutList');
@@ -107,3 +104,7 @@ final workoutDetailProvider = StreamProvider.family<WorkoutDetail?, int>((
 ) {
   return ref.watch(workoutRepositoryProvider).watchDetail(workoutId);
 }, name: 'workoutDetail');
+
+final workoutProgressProvider = StreamProvider<WorkoutProgress>((ref) {
+  return ref.watch(workoutRepositoryProvider).watchProgress();
+}, name: 'workoutProgress');

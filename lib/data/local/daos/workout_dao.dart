@@ -5,9 +5,64 @@ import '../app_database.dart';
 
 part 'workout_dao.g.dart';
 
-@DriftAccessor(tables: [Workouts, WorkoutLines, Exercises])
+@DriftAccessor(tables: [Workouts, WorkoutLines, Exercises, WorkoutLogs])
 class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
   WorkoutDao(super.db);
+
+  Stream<WorkoutProgress> watchProgress() {
+    return select(workoutLogs).watch().map((rows) {
+      final now = DateTime.now();
+      final todayStart = DateTime(now.year, now.month, now.day);
+      final todayEnd = todayStart.add(const Duration(days: 1));
+      final weekStart = todayStart.subtract(
+        Duration(days: now.weekday - DateTime.monday),
+      );
+      final doneToday = <int>{};
+      var weeklySessions = 0;
+
+      for (final row in rows) {
+        final completedAt = row.completedAt;
+        if (!completedAt.isBefore(todayStart) &&
+            completedAt.isBefore(todayEnd)) {
+          doneToday.add(row.workoutId);
+        }
+        if (!completedAt.isBefore(weekStart)) {
+          weeklySessions++;
+        }
+      }
+
+      return WorkoutProgress(
+        doneToday: doneToday,
+        weeklySessions: weeklySessions,
+      );
+    });
+  }
+
+  Future<bool> toggleDoneToday(int workoutId, {DateTime? at}) async {
+    final now = at ?? DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final todayEnd = todayStart.add(const Duration(days: 1));
+    final existing =
+        await (select(workoutLogs)..where(
+              (row) =>
+                  row.workoutId.equals(workoutId) &
+                  row.completedAt.isBiggerOrEqualValue(todayStart) &
+                  row.completedAt.isSmallerThanValue(todayEnd),
+            ))
+            .getSingleOrNull();
+
+    if (existing != null) {
+      await (delete(
+        workoutLogs,
+      )..where((row) => row.id.equals(existing.id))).go();
+      return false;
+    }
+
+    await into(workoutLogs).insert(
+      WorkoutLogsCompanion.insert(workoutId: workoutId, completedAt: now),
+    );
+    return true;
+  }
 
   Stream<List<WorkoutSummary>> watchSummaries() {
     final lineCount = workoutLines.id.count();
