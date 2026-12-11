@@ -25,7 +25,7 @@ class WorkoutDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const BackButton(),
-        title: const Text('Workout'),
+        title: Text(workout?.summary.name ?? 'Workout'),
         actions: [
           SyncChip(active: workout != null),
           if (workout != null)
@@ -100,8 +100,114 @@ class WorkoutDetailScreen extends ConsumerWidget {
   }
 }
 
-class _Body extends StatelessWidget {
+class _Body extends StatefulWidget {
   const _Body({
+    required this.detail,
+    required this.doneToday,
+    required this.weeklySessions,
+    required this.onToggleDone,
+    required this.onEdit,
+  });
+
+  final WorkoutDetail detail;
+  final bool doneToday;
+  final int weeklySessions;
+  final VoidCallback onToggleDone;
+  final VoidCallback onEdit;
+
+  @override
+  State<_Body> createState() => _BodyState();
+}
+
+class _BodyState extends State<_Body> {
+  final Map<int, Set<int>> _completedSets = <int, Set<int>>{};
+
+  Set<int> _setsFor(int index) =>
+      _completedSets.putIfAbsent(index, () => <int>{});
+
+  void _toggleSet(int index, int set) {
+    setState(() {
+      final sets = _setsFor(index);
+      if (!sets.add(set)) {
+        sets.remove(set);
+      }
+    });
+    RestTimerSheet.show(
+      context,
+      exerciseName: widget.detail.lines[index].exerciseName,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.colors;
+    final detail = widget.detail;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      children: [
+        _RestTimerCard(
+          onStart: () => RestTimerSheet.show(
+            context,
+            exerciseName: detail.lines.isEmpty
+                ? null
+                : detail.lines.first.exerciseName,
+          ),
+        ),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Set tracker',
+                style: theme.textTheme.headlineSmall,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${detail.lines.length} moves',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (detail.lines.isEmpty)
+          _EmptyPlan(onEdit: widget.onEdit)
+        else
+          for (var index = 0; index < detail.lines.length; index++) ...[
+            _ExerciseLineCard(
+              line: detail.lines[index],
+              index: index,
+              completed: _setsFor(index),
+              onSetTap: (set) => _toggleSet(index, set),
+              onTimerTap: () => RestTimerSheet.show(
+                context,
+                exerciseName: detail.lines[index].exerciseName,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        const SizedBox(height: 18),
+        _RoutineSummary(
+          detail: detail,
+          doneToday: widget.doneToday,
+          weeklySessions: widget.weeklySessions,
+          onToggleDone: widget.onToggleDone,
+          onEdit: widget.onEdit,
+        ),
+      ],
+    );
+  }
+}
+
+/// Routine name, weekly context, totals and the two session actions.
+///
+/// It sits below the timer and set tracker so the screen leads with the work.
+class _RoutineSummary extends StatelessWidget {
+  const _RoutineSummary({
     required this.detail,
     required this.doneToday,
     required this.weeklySessions,
@@ -122,146 +228,108 @@ class _Body extends StatelessWidget {
     final workout = detail.summary;
     final totalSets = detail.lines.fold<int>(0, (sum, line) => sum + line.sets);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.accent.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        weekdayLabel(workout.weekday).toUpperCase(),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.accentText,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceSunken,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    weekdayLabel(workout.weekday).toUpperCase(),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colors.textSecondary,
+                      letterSpacing: 0.8,
                     ),
-                    const Spacer(),
-                    Text(
-                      '$weeklySessions sessions this week',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  workout.name,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                if (workout.notes.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    workout.notes,
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '$weeklySessions sessions this week',
+                    textAlign: TextAlign.right,
+                    maxLines: 2,
+                    style: theme.textTheme.labelSmall?.copyWith(
                       color: colors.textSecondary,
                     ),
                   ),
-                ],
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _HeaderStat(
-                        value: '${detail.lines.length}',
-                        label: 'MOVES',
-                      ),
-                    ),
-                    _HeaderDivider(),
-                    Expanded(
-                      child: _HeaderStat(value: '$totalSets', label: 'SETS'),
-                    ),
-                    _HeaderDivider(),
-                    Expanded(
-                      child: _HeaderStat(value: '90s', label: 'REST'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: onEdit,
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('Edit routine'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: doneToday
-                          ? FilledButton.tonalIcon(
-                              onPressed: onToggleDone,
-                              icon: const Icon(Icons.check_circle, size: 18),
-                              label: const Text('Completed today'),
-                            )
-                          : FilledButton.icon(
-                              onPressed: onToggleDone,
-                              icon: const Icon(Icons.check, size: 18),
-                              label: const Text('Done today'),
-                            ),
-                    ),
-                  ],
                 ),
               ],
             ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        _RestTimerCard(
-          onStart: () => RestTimerSheet.show(
-            context,
-            exerciseName: detail.lines.isEmpty
-                ? null
-                : detail.lines.first.exerciseName,
-          ),
-        ),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            Text('Exercise plan', style: theme.textTheme.headlineSmall),
-            const Spacer(),
-            Text(
-              '${detail.lines.length} moves',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (detail.lines.isEmpty)
-          _EmptyPlan(onEdit: onEdit)
-        else
-          for (var index = 0; index < detail.lines.length; index++) ...[
-            _ExerciseLineCard(
-              line: detail.lines[index],
-              index: index,
-              onSetTap: () => RestTimerSheet.show(
-                context,
-                exerciseName: detail.lines[index].exerciseName,
-              ),
-            ),
             const SizedBox(height: 10),
+            Text(
+              workout.name,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            if (workout.notes.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                workout.notes,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: _HeaderStat(
+                    value: '${detail.lines.length}',
+                    label: 'MOVES',
+                  ),
+                ),
+                _HeaderDivider(),
+                Expanded(
+                  child: _HeaderStat(value: '$totalSets', label: 'SETS'),
+                ),
+                _HeaderDivider(),
+                Expanded(
+                  child: _HeaderStat(value: '90s', label: 'REST'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: const Text('Edit routine'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: doneToday
+                      ? FilledButton.tonalIcon(
+                          onPressed: onToggleDone,
+                          icon: const Icon(Icons.check_circle, size: 18),
+                          label: const Text('Completed today'),
+                        )
+                      : FilledButton.icon(
+                          onPressed: onToggleDone,
+                          icon: const Icon(Icons.check, size: 18),
+                          label: const Text('Done today'),
+                        ),
+                ),
+              ],
+            ),
           ],
-      ],
+        ),
+      ),
     );
   }
 }
@@ -277,23 +345,28 @@ class _HeaderStat extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.colors;
 
-    return Column(
-      children: [
-        Text(
-          value,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            color: colors.accentText,
-            fontWeight: FontWeight.w800,
-          ),
+    return Semantics(
+      label: '$value ${label.toLowerCase()}',
+      child: ExcludeSemantics(
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colors.textSecondary,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ],
         ),
-        Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: colors.textSecondary,
-            letterSpacing: 0.8,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -327,10 +400,13 @@ class _RestTimerCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: colors.accent.withValues(alpha: 0.14),
+                  color: colors.surfaceSunken,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.timer_outlined, color: colors.accentText),
+                child: Icon(
+                  Icons.timer_outlined,
+                  color: colors.textSecondary,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -365,12 +441,16 @@ class _ExerciseLineCard extends StatelessWidget {
   const _ExerciseLineCard({
     required this.line,
     required this.index,
+    required this.completed,
     required this.onSetTap,
+    required this.onTimerTap,
   });
 
   final WorkoutLine line;
   final int index;
-  final VoidCallback onSetTap;
+  final Set<int> completed;
+  final ValueChanged<int> onSetTap;
+  final VoidCallback onTimerTap;
 
   @override
   Widget build(BuildContext context) {
@@ -396,7 +476,7 @@ class _ExerciseLineCard extends StatelessWidget {
                   child: Text(
                     '${index + 1}',
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.accentText,
+                      color: colors.textSecondary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -425,33 +505,95 @@ class _ExerciseLineCard extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: 'Open rest timer',
-                  onPressed: onSetTap,
+                  onPressed: onTimerTap,
                   icon: Icon(
                     Icons.timer_outlined,
-                    color: colors.accentText,
+                    color: colors.textSecondary,
                     size: 20,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 for (var set = 0; set < line.sets; set++)
-                  ActionChip(
-                    onPressed: onSetTap,
-                    avatar: Icon(
-                      Icons.check,
-                      size: 14,
-                      color: colors.textSecondary,
-                    ),
-                    label: Text('Set ${set + 1} · ${line.reps}'),
+                  _SetBox(
+                    number: set + 1,
+                    reps: line.reps,
+                    completed: completed.contains(set),
+                    onTap: () => onSetTap(set),
                   ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One tappable set. Tapping marks it done and opens the rest timer.
+class _SetBox extends StatelessWidget {
+  const _SetBox({
+    required this.number,
+    required this.reps,
+    required this.completed,
+    required this.onTap,
+  });
+
+  final int number;
+  final int reps;
+  final bool completed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.colors;
+
+    return Semantics(
+      button: true,
+      toggled: completed,
+      label: 'Set $number, $reps reps${completed ? ', completed' : ''}',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 88, minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: completed ? colors.successContainer : colors.surfaceSunken,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: completed ? colors.success : colors.divider,
+              width: completed ? 1.4 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                completed
+                    ? Icons.check_circle
+                    : Icons.radio_button_unchecked,
+                size: 16,
+                color: completed ? colors.success : colors.textSecondary,
+              ),
+              const SizedBox(width: 7),
+              Text(
+                'Set $number · $reps',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: completed
+                      ? colors.onSuccessContainer
+                      : colors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -473,7 +615,7 @@ class _EmptyPlan extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            Icon(Icons.playlist_add, size: 36, color: colors.accent),
+            Icon(Icons.playlist_add, size: 36, color: colors.textSecondary),
             const SizedBox(height: 10),
             Text(
               'No exercises in this routine',
@@ -554,7 +696,7 @@ class _MissingWorkout extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.event_busy, size: 48, color: colors.accent),
+            Icon(Icons.event_busy, size: 48, color: colors.textSecondary),
             const SizedBox(height: 14),
             Text(title, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),

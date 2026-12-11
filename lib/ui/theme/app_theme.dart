@@ -117,7 +117,7 @@ abstract final class AppTheme {
         ),
         side: BorderSide(color: colors.divider),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
@@ -156,10 +156,17 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: colors.accentText,
+          foregroundColor: colors.textSecondary,
           minimumSize: const Size(48, 48),
           textStyle: textTheme.labelLarge,
         ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colors.cta,
+        foregroundColor: colors.onCta,
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surfaceElevated,
@@ -185,7 +192,7 @@ abstract final class AppTheme {
         contentTextStyle: textTheme.bodyMedium?.copyWith(
           color: colors.textPrimary,
         ),
-        actionTextColor: colors.accentText,
+        actionTextColor: colors.textSecondary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
@@ -256,10 +263,10 @@ abstract final class AppTheme {
       titleSmall: style(14, 20, FontWeight.w600, 0.14),
       bodyLarge: style(16, 24, FontWeight.w400),
       bodyMedium: style(14, 20, FontWeight.w400),
-      bodySmall: style(12, 16, FontWeight.w400),
+      bodySmall: style(13, 18, FontWeight.w400),
       labelLarge: style(14, 20, FontWeight.w700, 0.14),
       labelMedium: style(12, 16, FontWeight.w600, 0.24),
-      labelSmall: style(10, 14, FontWeight.w700, 0.3),
+      labelSmall: style(11, 15, FontWeight.w700, 0.3),
     );
   }
 }

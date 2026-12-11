@@ -53,6 +53,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).first, 'Push day');
+    await tester.ensureVisible(find.text('Add exercise'));
+    await tester.pumpAndSettle();
+    // The form's bottom action bar overlays the last 68 px of the list, so the
+    // button can be "visible" but still underneath it.
+    await tester.drag(find.byType(ListView), const Offset(0, -120));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add exercise'));
     await tester.pumpAndSettle();
 

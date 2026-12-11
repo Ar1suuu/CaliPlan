@@ -55,10 +55,7 @@ class _Placeholder extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              colors.accentHover.withValues(alpha: 0.55),
-              colors.surfaceSunken,
-            ],
+            colors: [colors.surfaceElevated, colors.surfaceSunken],
           ),
         ),
         child: Center(
@@ -66,113 +63,6 @@ class _Placeholder extends StatelessWidget {
             Icons.sports_gymnastics,
             size: 42,
             color: colors.textPrimary.withValues(alpha: 0.55),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Large card used for the first exercise in the feed.
-class FeaturedExerciseCard extends StatelessWidget {
-  const FeaturedExerciseCard({
-    super.key,
-    required this.exercise,
-    required this.onTap,
-    required this.onFavourite,
-  });
-
-  final Exercise exercise;
-  final VoidCallback onTap;
-  final VoidCallback onFavourite;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.colors;
-
-    return Semantics(
-      button: true,
-      label: 'Open ${exercise.name}',
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Material(
-          color: colors.surface,
-          child: InkWell(
-            onTap: onTap,
-            child: SizedBox(
-              height: 300,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Hero(
-                    tag: exerciseHeroTag(exercise.id),
-                    child: ExerciseImage(
-                      name: exercise.name,
-                      imageUrl: exercise.imageUrl,
-                    ),
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          colors.canvas.withValues(alpha: 0.05),
-                          colors.canvas.withValues(alpha: 0.55),
-                          colors.canvas.withValues(alpha: 0.96),
-                        ],
-                        stops: const [0, 0.45, 1],
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 12,
-                    left: 12,
-                    child: _LevelPill(label: exercise.category),
-                  ),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: _FavouriteButton(
-                      isFavourite: exercise.isFavourite,
-                      onPressed: onFavourite,
-                    ),
-                  ),
-                  Positioned(
-                    left: 16,
-                    right: 16,
-                    bottom: 16,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          exercise.name,
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: colors.textPrimary,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          exercise.muscles.isEmpty
-                              ? 'Calisthenics'
-                              : exercise.muscles.take(3).join(' · '),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
         ),
       ),
@@ -220,11 +110,6 @@ class ExerciseCard extends StatelessWidget {
                       ),
                     ),
                     Positioned(
-                      top: 8,
-                      left: 8,
-                      child: _LevelPill(label: exercise.category),
-                    ),
-                    Positioned(
                       top: 4,
                       right: 4,
                       child: _FavouriteButton(
@@ -266,33 +151,6 @@ class ExerciseCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LevelPill extends StatelessWidget {
-  const _LevelPill({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: colors.surfaceSunken.withValues(alpha: 0.82),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        label.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: colors.accentText,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.8,
         ),
       ),
     );

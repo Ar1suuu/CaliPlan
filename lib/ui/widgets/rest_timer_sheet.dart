@@ -126,7 +126,7 @@ class _RestTimerSheetState extends State<RestTimerSheet> {
                   child: Icon(
                     Icons.timer_outlined,
                     size: 19,
-                    color: colors.accent,
+                    color: colors.textSecondary,
                   ),
                 ),
                 const SizedBox(width: 10),

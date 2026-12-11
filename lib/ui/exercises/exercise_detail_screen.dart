@@ -125,7 +125,7 @@ class _ExerciseBody extends ConsumerWidget {
             Text(
               exercise.category,
               style: theme.textTheme.labelSmall?.copyWith(
-                color: colors.accentText,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.8,
               ),
@@ -302,7 +302,7 @@ class _Hero extends StatelessWidget {
                   Text(
                     exercise.name,
                     style: theme.textTheme.displaySmall?.copyWith(
-                      color: colors.onCta,
+                      color: colors.textPrimary,
                       fontWeight: FontWeight.w800,
                       height: 1.05,
                     ),
@@ -385,7 +385,7 @@ class _SectionCard extends StatelessWidget {
                     color: colors.surfaceSunken,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(icon, size: 18, color: colors.accent),
+                  child: Icon(icon, size: 18, color: colors.textSecondary),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -437,13 +437,13 @@ class _StepRow extends StatelessWidget {
             height: 24,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.accent.withValues(alpha: 0.16),
+              color: colors.surfaceSunken,
               shape: BoxShape.circle,
             ),
             child: Text(
               '$number',
               style: theme.textTheme.labelSmall?.copyWith(
-                color: colors.accentText,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -480,7 +480,7 @@ class _Stat extends StatelessWidget {
         Text(
           value,
           style: theme.textTheme.headlineMedium?.copyWith(
-            color: colors.accentText,
+            color: colors.textPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -530,13 +530,14 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: colors.accent,
+        color: colors.surfaceSunken.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: colors.divider),
       ),
       child: Text(
         label.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: colors.onAccent,
+          color: colors.textPrimary,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.8,
         ),
@@ -571,12 +572,12 @@ class _InfoChip extends StatelessWidget {
               width: 6,
               height: 6,
               decoration: BoxDecoration(
-                color: colors.accent,
+                color: colors.textSecondary,
                 shape: BoxShape.circle,
               ),
             )
           else if (icon != null)
-            Icon(icon, size: 15, color: colors.accent),
+            Icon(icon, size: 15, color: colors.textSecondary),
           const SizedBox(width: 7),
           Text(
             label,
@@ -612,7 +613,7 @@ class _MissingExercise extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search_off, size: 48, color: colors.accent),
+            Icon(Icons.search_off, size: 48, color: colors.textSecondary),
             const SizedBox(height: 16),
             Text(title, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
@@ -742,13 +743,11 @@ class _AddToWorkoutSheetState extends ConsumerState<_AddToWorkoutSheet> {
                           vertical: 4,
                         ),
                         leading: CircleAvatar(
-                          backgroundColor: colors.accent.withValues(
-                            alpha: 0.16,
-                          ),
+                          backgroundColor: colors.surfaceSunken,
                           child: Icon(
                             Icons.fitness_center,
                             size: 18,
-                            color: colors.accentText,
+                            color: colors.textSecondary,
                           ),
                         ),
                         title: Text(
@@ -772,7 +771,7 @@ class _AddToWorkoutSheetState extends ConsumerState<_AddToWorkoutSheet> {
                               )
                             : Icon(
                                 Icons.add_circle_outline,
-                                color: colors.accent,
+                                color: colors.textSecondary,
                               ),
                         onTap: _addingId == null
                             ? () => _add(workout.id, workout.name)

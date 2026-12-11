@@ -351,6 +351,14 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
                               letterSpacing: 1,
                             ),
                           ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Leave it on Any day for a custom routine that is '
+                            'not tied to a weekday.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 6,
@@ -600,46 +608,81 @@ class _Stepper extends StatelessWidget {
     final colors = context.colors;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colors.textSecondary,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-                Text(
-                  '$value',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colors.textSecondary,
+              letterSpacing: 0.8,
             ),
           ),
-          IconButton(
-            tooltip: 'Decrease $label',
-            onPressed: onMinus,
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.remove, size: 18),
-          ),
-          IconButton(
-            tooltip: 'Increase $label',
-            onPressed: onPlus,
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.add, size: 18),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              _StepButton(
+                tooltip: 'Decrease $label',
+                icon: Icons.remove,
+                onPressed: onMinus,
+              ),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    '$value',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+              _StepButton(
+                tooltip: 'Increase $label',
+                icon: Icons.add,
+                onPressed: onPlus,
+              ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return SizedBox(
+      width: 44,
+      height: 44,
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        style: IconButton.styleFrom(
+          backgroundColor: colors.surfaceSunken,
+          foregroundColor: colors.textPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        icon: Icon(icon, size: 20),
       ),
     );
   }
@@ -678,7 +721,7 @@ class _SectionCard extends StatelessWidget {
                     color: colors.surfaceSunken,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(icon, size: 18, color: colors.accent),
+                  child: Icon(icon, size: 18, color: colors.textSecondary),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -839,7 +882,7 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
                         ),
                         trailing: Icon(
                           Icons.add_circle_outline,
-                          color: colors.accent,
+                          color: colors.textSecondary,
                         ),
                         onTap: () => Navigator.pop(context, exercise),
                       );
@@ -871,7 +914,7 @@ class _NotFound extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.event_busy, size: 48, color: colors.accent),
+            Icon(Icons.event_busy, size: 48, color: colors.textSecondary),
             const SizedBox(height: 14),
             Text('Routine not found', style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),

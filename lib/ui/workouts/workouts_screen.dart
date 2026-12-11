@@ -68,7 +68,10 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 40),
                     child: Text(
-                      'No routines match this filter.',
+                      _filter == _WorkoutFilter.custom
+                          ? 'No custom routines yet. Create a routine and '
+                                'leave the day on Any day.'
+                          : 'No routines match this filter.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(color: context.colors.textSecondary),
@@ -138,7 +141,7 @@ class _MomentumCard extends StatelessWidget {
               child: Icon(
                 Icons.local_fire_department_outlined,
                 size: 120,
-                color: colors.accent.withValues(alpha: 0.08),
+                color: colors.textPrimary.withValues(alpha: 0.04),
               ),
             ),
             Padding(
@@ -151,14 +154,16 @@ class _MomentumCard extends StatelessWidget {
                       Icon(
                         Icons.insights_outlined,
                         size: 18,
-                        color: colors.accent,
+                        color: colors.textSecondary,
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        'Weekly momentum',
-                        style: theme.textTheme.titleMedium,
+                      Expanded(
+                        child: Text(
+                          'Weekly momentum',
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -185,37 +190,46 @@ class _MomentumCard extends StatelessWidget {
                       Text(
                         '$weeklySessions',
                         style: theme.textTheme.displaySmall?.copyWith(
-                          color: colors.accentText,
+                          color: colors.textPrimary,
                           fontWeight: FontWeight.w800,
                           height: 1,
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: Text(
-                          'of $target sessions',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.textSecondary,
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 3),
+                          child: Text(
+                            'of $target sessions',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.textSecondary,
+                            ),
                           ),
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       Text(
                         hasWorkouts ? '${(value * 100).round()}%' : 'Start',
                         style: theme.textTheme.labelLarge?.copyWith(
-                          color: colors.accentText,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: value,
-                      minHeight: 8,
-                      backgroundColor: colors.surfaceSunken,
+                  Semantics(
+                    label: hasWorkouts
+                        ? 'Weekly progress: $weeklySessions of $target sessions'
+                        : 'Weekly progress: no sessions yet',
+                    child: ExcludeSemantics(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          value: value,
+                          minHeight: 8,
+                          backgroundColor: colors.surfaceSunken,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -265,14 +279,18 @@ class _WeekStrip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Row(
             children: [
-              Text(
-                'WEEK AT A GLANCE',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colors.textSecondary,
-                  letterSpacing: 1,
+              Expanded(
+                child: Text(
+                  'WEEK AT A GLANCE',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.textSecondary,
+                    letterSpacing: 1,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 weekdayLabel(today),
                 style: theme.textTheme.labelSmall?.copyWith(
@@ -325,7 +343,7 @@ class _DayTile extends StatelessWidget {
     final dotColor = isDone
         ? colors.success
         : isScheduled
-        ? colors.accent
+        ? colors.textSecondary
         : Colors.transparent;
 
     return Semantics(
@@ -383,20 +401,20 @@ class _FilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
         _FilterChip(
           label: 'All',
           selected: filter == _WorkoutFilter.all,
           onTap: () => onChanged(_WorkoutFilter.all),
         ),
-        const SizedBox(width: 8),
         _FilterChip(
           label: 'Scheduled',
           selected: filter == _WorkoutFilter.scheduled,
           onTap: () => onChanged(_WorkoutFilter.scheduled),
         ),
-        const SizedBox(width: 8),
         _FilterChip(
           label: 'Custom',
           selected: filter == _WorkoutFilter.custom,
@@ -466,7 +484,7 @@ class _WorkoutCard extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.fitness_center,
-                      color: colors.accent,
+                      color: colors.textSecondary,
                       size: 22,
                     ),
                   ),
@@ -567,7 +585,7 @@ class _EmptyWorkouts extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 32),
       child: Column(
         children: [
-          Icon(Icons.event_note, size: 48, color: colors.accent),
+          Icon(Icons.event_note, size: 48, color: colors.textSecondary),
           const SizedBox(height: 14),
           Text(
             'No routines yet',
