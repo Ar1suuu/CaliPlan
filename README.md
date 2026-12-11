@@ -220,11 +220,3 @@ keystore is present, so `flutter run --release` still works for development.
 ```bash
 flutter build apk --release
 ```
-
-## Git conventions
-
-Commit prefixes: `Feat:`, `Fix:`, `Test:`, `Docs:`, `Chore:`.
-
-`main` is the stable line, `develop` integrates the daily branches, and each day
-uses a `staging-feature-...` or `staging-fixing-...` branch. Never commit
-`key.properties`, keystores or `.env` files.
