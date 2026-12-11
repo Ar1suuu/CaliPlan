@@ -15,6 +15,7 @@ analyzer:
     - android/**
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    - ios/**
 
 linter:
   # The lint rules applied to this project can be customized in the
