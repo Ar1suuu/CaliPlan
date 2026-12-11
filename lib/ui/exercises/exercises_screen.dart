@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../widgets/brand_app_bar.dart';
+import 'exercise_detail_screen.dart';
 import 'exercise_feed_notifier.dart';
 import 'widgets/exercise_card.dart';
 
@@ -16,6 +17,15 @@ class ExercisesScreen extends ConsumerStatefulWidget {
 
 class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
   late final TextEditingController _searchController;
+  int? _selectedId;
+
+  void _openExercise(int id, {required bool wide}) {
+    if (wide) {
+      setState(() => _selectedId = id);
+      return;
+    }
+    context.push('/exercises/$id');
+  }
 
   @override
   void initState() {
@@ -53,7 +63,10 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
         synced: state.exercises.isNotEmpty,
         onAvatarTap: () => context.go('/settings'),
       ),
-      body: RefreshIndicator(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 700;
+          final feed = RefreshIndicator(
             onRefresh: notifier.refresh,
             child: CustomScrollView(
               key: const PageStorageKey('exercise-feed'),
@@ -64,10 +77,6 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
                   sliver: SliverToBoxAdapter(
                     child: _Hero(state: state, onSync: notifier.refresh),
                   ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  sliver: SliverToBoxAdapter(child: _StatsRow(state: state)),
                 ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -103,10 +112,32 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
                   context,
                   state,
                   notifier,
-                  onOpen: (id) => context.push('/exercises/$id'),
+                  onOpen: (id) => _openExercise(id, wide: wide),
                 ),
               ],
             ),
+          );
+
+          if (!wide) {
+            return feed;
+          }
+
+          return Row(
+            children: [
+              Expanded(flex: 5, child: feed),
+              VerticalDivider(width: 1, color: context.colors.divider),
+              Expanded(
+                flex: 4,
+                child: _selectedId == null
+                    ? const _SelectExercisePane()
+                    : ExerciseDetailView(
+                        exerciseId: _selectedId!,
+                        embedded: true,
+                      ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -139,21 +170,9 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
       ];
     }
 
-    final featured = state.featured;
-    final grid = state.gridItems;
+    final grid = state.visible;
 
     return [
-      if (featured != null)
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          sliver: SliverToBoxAdapter(
-            child: FeaturedExerciseCard(
-              exercise: featured,
-              onTap: () => onOpen(featured.id),
-              onFavourite: () => notifier.toggleFavourite(featured),
-            ),
-          ),
-        ),
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
         sliver: SliverToBoxAdapter(
@@ -161,7 +180,7 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
             children: [
               Flexible(
                 child: Text(
-                  'Exercise library',
+                  state.onlyFavourites ? 'Favourites' : 'Exercise library',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.headlineSmall,
@@ -169,7 +188,7 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                '${state.visible.length}',
+                '${grid.length}',
                 style: Theme.of(context).textTheme.labelMedium
                     ?.copyWith(color: context.colors.textSecondary),
               ),
@@ -192,7 +211,12 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
             padding: const EdgeInsets.fromLTRB(16, 24, 16, 48),
             child: Center(
               child: Text(
-                'No exercises match this search.',
+                state.onlyFavourites &&
+                        state.debouncedQuery.isEmpty &&
+                        state.muscle == null
+                    ? 'No favourites yet. Tap the heart on an exercise to save it.'
+                    : 'No exercises match this search.',
+                textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(color: context.colors.textSecondary),
               ),
@@ -229,6 +253,50 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
   }
 }
 
+class _SelectExercisePane extends StatelessWidget {
+  const _SelectExercisePane();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.colors;
+
+    return ColoredBox(
+      color: colors.canvas,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.touch_app_outlined,
+                size: 48,
+                color: colors.textSecondary,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Select an exercise',
+                style: theme.textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Pick a movement from the library to see its cues, muscles and '
+                'starting prescription here.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Hero extends StatelessWidget {
   const _Hero({required this.state, required this.onSync});
 
@@ -248,8 +316,9 @@ class _Hero extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [colors.accentHover, colors.accent, colors.cta],
+            colors: [colors.surfaceElevated, colors.surface],
           ),
+          border: Border.all(color: colors.divider),
         ),
         child: Stack(
           children: [
@@ -259,57 +328,50 @@ class _Hero extends StatelessWidget {
               child: Icon(
                 Icons.sports_gymnastics,
                 size: 150,
-                color: colors.onCta.withValues(alpha: 0.12),
+                color: colors.accent.withValues(alpha: 0.10),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.successContainer,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: colors.success,
-                            shape: BoxShape.circle,
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.sports_gymnastics,
+                        size: 20,
+                        color: colors.accent,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'CALISTHENICS',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.textSecondary,
+                            letterSpacing: 1.2,
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            synced == 0
-                                ? 'READY TO SYNC'
-                                : 'OFFLINE-READY · $synced SYNCED',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colors.onSuccessContainer,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.8,
-                            ),
+                      ),
+                      if (synced > 0) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          '$synced exercises',
+                          maxLines: 1,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.textSecondary,
                           ),
                         ),
                       ],
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Text(
                     'MASTER YOUR\nBODYWEIGHT',
                     style: theme.textTheme.displayMedium?.copyWith(
-                      color: colors.onCta,
+                      color: colors.textPrimary,
                       fontWeight: FontWeight.w800,
                       height: 1.05,
                     ),
@@ -319,10 +381,10 @@ class _Hero extends StatelessWidget {
                     'Precision calisthenics progressions with real-time '
                     'hold cadence and form tracking.',
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onCta.withValues(alpha: 0.92),
+                      color: colors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                   Wrap(
                     spacing: 12,
                     runSpacing: 8,
@@ -338,123 +400,18 @@ class _Hero extends StatelessWidget {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Icon(Icons.play_arrow, size: 18),
+                            : const Icon(Icons.sync, size: 18),
                         label: Text(
                           state.isSyncing ? 'Syncing...' : 'Sync exercises',
                         ),
                       ),
                       Text(
-                        'wger library',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.onCta.withValues(alpha: 0.85),
-                          letterSpacing: 0.5,
+                        'from wger',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.textSecondary,
                         ),
                       ),
                     ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.state});
-
-  final ExerciseFeedState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final favourites = state.exercises
-        .where((exercise) => exercise.isFavourite)
-        .length;
-
-    return Row(
-      children: [
-        Expanded(
-          child: _StatCard(
-            label: 'LIBRARY',
-            value: '${state.exercises.length}',
-            caption: 'exercises cached',
-            icon: Icons.fitness_center,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _StatCard(
-            label: 'FAVOURITES',
-            value: '$favourites',
-            caption: 'saved for later',
-            icon: Icons.favorite_border,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.caption,
-    required this.icon,
-  });
-
-  final String label;
-  final String value;
-  final String caption;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.colors;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: colors.surfaceSunken,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 18, color: colors.accent),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.accentText,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                  Text(
-                    value,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    caption,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
@@ -474,19 +431,30 @@ class _MuscleFilters extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final muscles = state.muscleOptions.take(14).toList();
-    if (muscles.isEmpty) {
+    if (state.exercises.isEmpty) {
       return const SizedBox.shrink();
     }
 
     return SizedBox(
-      height: 40,
+      height: 48,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
-        itemCount: muscles.length + 1,
+        itemCount: muscles.length + 2,
         separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           if (index == 0) {
+            return ChoiceChip(
+              avatar: const Icon(Icons.favorite_border, size: 18),
+              label: const Text('Favourites'),
+              selected: state.onlyFavourites,
+              showCheckmark: false,
+              onSelected: (selected) => ref
+                  .read(exerciseFeedProvider.notifier)
+                  .setOnlyFavourites(selected),
+            );
+          }
+          if (index == 1) {
             return ChoiceChip(
               label: const Text('All'),
               selected: state.muscle == null,
@@ -495,7 +463,7 @@ class _MuscleFilters extends ConsumerWidget {
                   ref.read(exerciseFeedProvider.notifier).setMuscle(null),
             );
           }
-          final muscle = muscles[index - 1];
+          final muscle = muscles[index - 2];
           return ChoiceChip(
             label: Text(muscle),
             selected: state.muscle == muscle,
@@ -535,7 +503,7 @@ class _EmptyFeed extends StatelessWidget {
             child: Icon(
               Icons.cloud_download_outlined,
               size: 48,
-              color: colors.accent,
+              color: colors.textSecondary,
             ),
           ),
           const SizedBox(height: 16),

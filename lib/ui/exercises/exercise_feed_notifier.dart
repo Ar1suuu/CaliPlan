@@ -13,6 +13,7 @@ class ExerciseFeedState {
     this.query = '',
     this.debouncedQuery = '',
     this.muscle,
+    this.onlyFavourites = false,
     this.isLoading = true,
     this.isSyncing = false,
     this.error,
@@ -23,6 +24,7 @@ class ExerciseFeedState {
   final String query;
   final String debouncedQuery;
   final String? muscle;
+  final bool onlyFavourites;
   final bool isLoading;
   final bool isSyncing;
   final String? error;
@@ -32,6 +34,9 @@ class ExerciseFeedState {
     final needle = debouncedQuery.trim().toLowerCase();
     return exercises
         .where((exercise) {
+          if (onlyFavourites && !exercise.isFavourite) {
+            return false;
+          }
           if (muscle != null && !exercise.hasMuscle(muscle!)) {
             return false;
           }
@@ -61,7 +66,8 @@ class ExerciseFeedState {
     return muscles;
   }
 
-  bool get hasFilters => debouncedQuery.isNotEmpty || muscle != null;
+  bool get hasFilters =>
+      debouncedQuery.isNotEmpty || muscle != null || onlyFavourites;
 
   Exercise? get featured {
     for (final exercise in visible) {
@@ -86,6 +92,7 @@ class ExerciseFeedState {
     String? debouncedQuery,
     String? muscle,
     bool clearMuscle = false,
+    bool? onlyFavourites,
     bool? isLoading,
     bool? isSyncing,
     String? error,
@@ -96,6 +103,7 @@ class ExerciseFeedState {
       query: query ?? this.query,
       debouncedQuery: debouncedQuery ?? this.debouncedQuery,
       muscle: clearMuscle ? null : (muscle ?? this.muscle),
+      onlyFavourites: onlyFavourites ?? this.onlyFavourites,
       isLoading: isLoading ?? this.isLoading,
       isSyncing: isSyncing ?? this.isSyncing,
       error: error,
@@ -117,6 +125,7 @@ class ExerciseFeedNotifier extends Notifier<ExerciseFeedState> {
   String _query = '';
   String _debouncedQuery = '';
   String? _muscle;
+  bool _onlyFavourites = false;
   bool _isSyncing = false;
   String? _error;
   String? _notice;
@@ -135,6 +144,7 @@ class ExerciseFeedNotifier extends Notifier<ExerciseFeedState> {
       query: _query,
       debouncedQuery: _debouncedQuery,
       muscle: _muscle,
+      onlyFavourites: _onlyFavourites,
       isLoading: async.isLoading,
       isSyncing: _isSyncing,
       error: async.hasError ? 'Could not read the exercise cache.' : _error,
@@ -157,12 +167,23 @@ class ExerciseFeedNotifier extends Notifier<ExerciseFeedState> {
     state = state.copyWith(muscle: value, clearMuscle: value == null);
   }
 
+  void setOnlyFavourites(bool value) {
+    _onlyFavourites = value;
+    state = state.copyWith(onlyFavourites: value);
+  }
+
   void clearFilters() {
     _debounce?.cancel();
     _query = '';
     _debouncedQuery = '';
     _muscle = null;
-    state = state.copyWith(query: '', debouncedQuery: '', clearMuscle: true);
+    _onlyFavourites = false;
+    state = state.copyWith(
+      query: '',
+      debouncedQuery: '',
+      clearMuscle: true,
+      onlyFavourites: false,
+    );
   }
 
   Future<void> refresh() async {
