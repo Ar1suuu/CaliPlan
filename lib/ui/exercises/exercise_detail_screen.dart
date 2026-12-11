@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../di/providers.dart';
 import '../../domain/exercise.dart';
 import '../theme/app_colors.dart';
 import '../widgets/brand_app_bar.dart';
+import 'exercise_links.dart';
 import 'widgets/exercise_card.dart';
 
 class ExerciseDetailScreen extends ConsumerWidget {
@@ -100,7 +102,8 @@ class _ExerciseBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = context.colors;
-    final steps = _steps(exercise.description);
+    final links = extractVideoLinks(exercise.description);
+    final steps = _steps(stripVideoLinks(exercise.description));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -183,6 +186,10 @@ class _ExerciseBody extends ConsumerWidget {
                   ],
                 ),
         ),
+        if (links.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _DemonstrationCard(links: links),
+        ],
         const SizedBox(height: 12),
         _SectionCard(
           icon: Icons.timer_outlined,
@@ -412,6 +419,101 @@ class _SectionCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DemonstrationCard extends StatelessWidget {
+  const _DemonstrationCard({required this.links});
+
+  final List<String> links;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SectionCard(
+      icon: Icons.play_circle_outline,
+      title: 'Demonstration',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var index = 0; index < links.length; index++) ...[
+            if (index > 0) const SizedBox(height: 10),
+            _VideoLinkButton(
+              url: links[index],
+              label: links.length == 1
+                  ? _watchLabel(links[index])
+                  : 'Watch video ${index + 1}',
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _watchLabel(String url) {
+    final lower = url.toLowerCase();
+    return lower.contains('youtube.com') || lower.contains('youtu.be')
+        ? 'Watch on YouTube'
+        : 'Watch video';
+  }
+}
+
+class _VideoLinkButton extends StatelessWidget {
+  const _VideoLinkButton({required this.url, required this.label});
+
+  final String url;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.colors;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () => _open(context),
+            icon: const Icon(Icons.play_arrow_rounded, size: 20),
+            label: Text(label),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          url,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.textSecondary,
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _open(BuildContext context) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null) {
+      _showFailure(context);
+      return;
+    }
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+      if (!opened && context.mounted) {
+        _showFailure(context);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        _showFailure(context);
+      }
+    }
+  }
+
+  void _showFailure(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Could not open the video link.')),
     );
   }
 }
@@ -850,6 +952,11 @@ List<String> _steps(String description) {
   for (final chunk in chunks) {
     final text = chunk.trim();
     if (text.length < 12) {
+      continue;
+    }
+    // A removed video URL often leaves a short lead-in such as
+    // "As shown here:" behind. It is not a useful step.
+    if (text.endsWith(':') && text.length < 48) {
       continue;
     }
     steps.add(text);

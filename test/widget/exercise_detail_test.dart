@@ -20,6 +20,20 @@ Exercise _pushUp() {
   );
 }
 
+Exercise _arnoldPress() {
+  return Exercise(
+    id: 2,
+    name: 'Arnold Shoulder Press',
+    description:
+        'Press the bar overhead until your arms lock out. As shown here: '
+        'https://www.youtube.com/watch?v=vj2w851ZHRM',
+    category: 'Shoulders',
+    muscles: const ['Deltoids', 'Triceps'],
+    equipment: const ['Barbell'],
+    cachedAt: DateTime(2026, 12, 1),
+  );
+}
+
 void main() {
   testWidgets('shows the exercise details and toggles favourite', (
     tester,
@@ -46,6 +60,7 @@ void main() {
     expect(find.text('Starting prescription'), findsOneWidget);
     expect(find.text('Form cue'), findsOneWidget);
     expect(find.text('Pectorals'), findsOneWidget);
+    expect(find.text('Demonstration'), findsNothing);
 
     await tester.tap(find.byTooltip('Add to favourites'));
     await tester.runAsync(
@@ -60,6 +75,34 @@ void main() {
     expect(favourites, contains(1));
 
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('shows a demonstration card for linked instructions', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final harness = await createHarness(
+      tester,
+      seed: (database) => ExerciseDao(database).upsertAll([_arnoldPress()]),
+    );
+
+    await tester.pumpWidget(
+      wrapHarness(harness, const ExerciseDetailScreen(exerciseId: 2)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('How to perform'), findsOneWidget);
+    expect(find.text('Demonstration'), findsOneWidget);
+    expect(find.text('Watch on YouTube'), findsOneWidget);
+    expect(
+      find.text('https://www.youtube.com/watch?v=vj2w851ZHRM'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('As shown here'), findsNothing);
   });
 
   testWidgets('adds the exercise to an existing routine', (tester) async {
